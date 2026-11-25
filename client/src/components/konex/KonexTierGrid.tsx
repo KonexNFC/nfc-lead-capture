@@ -2,9 +2,9 @@ import { useState } from "react";
 import { tierDetails } from "./konex-data";
 
 const tiers = [
-  { ...tierDetails.basic,   ctaLabel: "Order Basic" },
-  { ...tierDetails.premium, ctaLabel: "Order Premium", popular: true },
-  { ...tierDetails.elite,   ctaLabel: "Order Elite" },
+  { ...tierDetails.basic },
+  { ...tierDetails.premium, popular: true },
+  { ...tierDetails.elite },
 ];
 
 export default function KonexTierGrid() {
@@ -79,7 +79,7 @@ export default function KonexTierGrid() {
 
                 <div className="tier-price" data-testid={`text-tier-price-${tier.id}`}>
                   <span className="price-amount">{tier.price}</span>
-                  <span className="price-note">{tier.priceNote}</span>
+                  <span className="price-note" data-testid={`text-tier-delivery-${tier.id}`}>{tier.priceNote}{tier.preOrder ? " · Free delivery" : ""}</span>
                 </div>
 
                 <ul>
@@ -94,7 +94,7 @@ export default function KonexTierGrid() {
                     className="btn btn-primary"
                     data-testid={`button-tier-buynow-${tier.id}`}
                   >
-                    Buy Now
+                    {tier.ctaVerb} — {tier.price}
                   </a>
                   <a
                     href={`/konex-cards/${tier.id}`}

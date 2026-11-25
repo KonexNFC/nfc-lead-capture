@@ -1,12 +1,12 @@
 import { useEffect } from "react";
-import KonexNav from "@/components/konex/KonexNav";
+import SiteHeader from "@/components/site/SiteHeader";
 import KonexHero from "@/components/konex/KonexHero";
 import KonexTierGrid from "@/components/konex/KonexTierGrid";
 import KonexBenefits from "@/components/konex/KonexBenefits";
 import KonexComparisonMini from "@/components/konex/KonexComparisonMini";
 import KonexFinalCTA from "@/components/konex/KonexFinalCTA";
 import KonexUpcomingCards from "@/components/konex/KonexUpcomingCards";
-import KonexFooter from "@/components/konex/KonexFooter";
+import SiteFooter from "@/components/site/SiteFooter";
 
 export default function KonexCardsPage() {
   useEffect(() => {
@@ -20,8 +20,8 @@ export default function KonexCardsPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <KonexNav variant="overview" />
-      <main className="flex-1">
+      <SiteHeader />
+      <main id="kx-main" className="flex-1">
         <KonexHero />
 
         <section className="py-16 bg-muted/20">
@@ -49,7 +49,7 @@ export default function KonexCardsPage() {
         <KonexUpcomingCards />
         <KonexFinalCTA />
       </main>
-      <KonexFooter />
+      <SiteFooter />
     </div>
   );
 }

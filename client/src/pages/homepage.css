@@ -18,22 +18,11 @@
 .kx-home button, .kx-home summary { cursor: pointer; }
 .kx-home :is(a, button, summary):focus-visible { outline: 3px solid #c58716; outline-offset: 5px; }
 .kx-home .kx-shell { width: min(1664px, calc(100% - 112px)); margin-inline: auto; }
-.kx-home .kx-skip { position: absolute; top: -100px; left: 24px; z-index: 100; padding: 12px 20px; background: var(--kx-paper); color: var(--kx-ink); }
-.kx-home .kx-skip:focus { top: 12px; }
-.kx-header { position: relative; z-index: 20; background: #0d2041; color: #eef3ff; }
-.kx-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 100px; }
-.kx-brand { display: inline-flex; align-items: center; flex-shrink: 0; }
-.kx-desktop-nav, .kx-account { display: flex; align-items: center; gap: clamp(20px, 2vw, 38px); }
-.kx-header a { color: #eef3ff; font-size: 16px; font-weight: 600; white-space: nowrap; }
-.kx-header a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .kx-home .kx-button { display: inline-flex; align-items: center; justify-content: center; gap: 28px; min-height: 60px; padding: 16px 28px; background: var(--kx-blue); border: 1px solid transparent; border-radius: 6px; color: #f4f7ff; font-weight: 700; font-size: 17px; line-height: 1.4; transition: transform .2s ease, opacity .2s ease; }
 .kx-home .kx-button:hover { transform: translateY(-2px); opacity: .92; text-decoration: none; }
 .kx-home .kx-button svg { width: 19px; height: 19px; flex-shrink: 0; }
 .kx-home .kx-button-light { background: var(--kx-paper); color: var(--kx-blue); box-shadow: 0 3px 0 #10254a15, 0 10px 24px #10254a12; }
 .kx-home .kx-button-outline { background: transparent; color: var(--kx-ink); border-color: var(--kx-line); }
-.kx-home .kx-header-cta { min-height: 48px; padding: 12px 20px; font-size: 15px; gap: 16px; }
-.kx-menu-button { display: none; background: transparent; color: #eef3ff; padding: 10px; border: 1px solid #64738f; border-radius: 4px; }
-.kx-mobile-nav { display: none; }
 .kx-hero { background: var(--kx-blue); color: #f3f5f0; overflow: hidden; }
 .kx-hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; min-height: 780px; }
 .kx-hero-copy { padding: 70px 56px 66px 0; align-self: center; animation: kx-enter .7s ease both; }
@@ -120,24 +109,10 @@
 .kx-finale h2 { font-size: clamp(40px, 4.6vw, 78px); line-height: 1.04; letter-spacing: -.045em; }
 .kx-finale p { margin-top: 24px; color: #e0e9ff; font-size: 20px; }
 .kx-finale-actions { display: flex; flex-direction: column; align-items: center; gap: 23px; flex-shrink: 0; }
-.kx-footer { color: #ced8ec; background: #0d2041; }
-.kx-footer-top { display: flex; gap: 48px; justify-content: space-between; align-items: center; padding-block: 46px; border-bottom: 1px solid #344360; }
-.kx-footer-top p { font-size: 17px; max-width: 300px; }
-.kx-footer-links { display: flex; flex-wrap: wrap; gap: 30px; }
-.kx-footer a { color: #ced8ec; font-size: 16px; }
-.kx-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.kx-footer-bottom { display: flex; justify-content: space-between; gap: 24px; padding-block: 30px; font-size: 14px; }
 @keyframes kx-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes kx-loading { from { opacity: .5; } to { opacity: 1; } }
 @media (max-width: 1200px) {
   .kx-home .kx-shell { width: calc(100% - 64px); }
-  .kx-desktop-nav, .kx-header-cta { display: none !important; }
-  .kx-menu-button { display: inline-flex; }
-  .kx-mobile-nav { display: grid; padding: 12px 32px 24px; gap: 0; border-top: 1px solid #344360; }
-  .kx-mobile-nav a { padding: 12px 4px; font-size: 17px; white-space: normal; }
-  .kx-header-inner { gap: 20px; }
-  .kx-header a { font-size: 16px; }
-  .kx-account { gap: 15px; }
   .kx-hero-copy { padding-right: 32px; }
   .kx-hero h1 { font-size: clamp(58px, 6.1vw, 73px); }
   .kx-hero-description { font-size: 19px; }
@@ -159,15 +134,9 @@
   .kx-finale-actions .kx-button { gap: 14px; }
   .kx-product-buy { flex-direction: column; align-items: flex-end; gap: 12px; }
   .kx-product-buy .kx-button { min-height: 48px; font-size: 16px; padding: 12px 18px; gap: 14px; }
-  .kx-footer-bottom { flex-wrap: wrap; }
 }
 @media (max-width: 767px) {
   .kx-home .kx-shell { width: calc(100% - 40px); }
-  .kx-header-inner { min-height: 78px; }
-  .kx-brand img { height: 30px !important; }
-  .kx-account { gap: 17px; }
-  .kx-header a { font-size: 16px; }
-  .kx-mobile-nav { padding-inline: 20px; }
   .kx-hero-grid, .kx-how-grid, .kx-feature-grid, .kx-faq-grid { grid-template-columns: 1fr; gap: 32px; }
   .kx-hero-grid { min-height: auto; gap: 0; }
   .kx-hero-copy { padding: 44px 0 34px; }
@@ -219,11 +188,6 @@
   .kx-finale-actions { align-items: flex-start; }
   .kx-finale p { max-width: 380px; font-size: 18px; }
   .kx-finale-actions .kx-button { gap: 18px; padding-inline: 22px; }
-  .kx-footer-top { flex-wrap: wrap; gap: 25px; padding-block: 36px; }
-  .kx-footer-top p { max-width: 190px; font-size: 16px; }
-  .kx-footer-links { gap: 16px 24px; }
-  .kx-footer a { font-size: 15px; }
-  .kx-footer-bottom { flex-direction: column; gap: 20px; font-size: 14px; }
 }
 @media (max-width: 374px) {
   .kx-home .kx-shell { width: calc(100% - 32px); }

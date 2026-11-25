@@ -148,8 +148,11 @@ export default function KonexUpcomingCards() {
                     </li>
                   ))}
                 </ul>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: "1.1rem", fontWeight: 800, color: "#fff" }}>{card.price}</span>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                  <span data-testid={`text-upcoming-price-${card.id}`}>
+                    <span style={{ display: "block", fontSize: "0.7rem", color: "#9ca3af" }}>Coming soon · join the waitlist</span>
+                    <span style={{ fontSize: "1rem", fontWeight: 800, color: "#fff" }}>Expected from {card.price}</span>
+                  </span>
                   <a
                     href={`/checkout?sku=${card.ctaSku}`}
                     data-testid={`button-upcoming-waitlist-${card.id}`}

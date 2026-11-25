@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
 import { Shield, Users, UserCheck, Zap, CreditCard, Key, AlertTriangle, Wifi, XCircle, Mail } from "lucide-react";
-import KonexNav from "@/components/konex/KonexNav";
-import KonexFooter from "@/components/konex/KonexFooter";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 
 const sections = [
   {
@@ -108,9 +108,9 @@ export default function TermsPage() {
 
   return (
     <div className="min-h-screen" style={{ background: "#13131A", color: "#fff" }}>
-      <KonexNav variant="overview" />
+      <SiteHeader />
 
-      <main className="max-w-3xl mx-auto px-4 py-16">
+      <main id="kx-main" className="max-w-3xl mx-auto px-4 py-16">
 
         {/* Page header */}
         <div className="mb-12">
@@ -282,7 +282,7 @@ export default function TermsPage() {
         </div>
       </main>
 
-      <KonexFooter />
+      <SiteFooter />
     </div>
   );
 }

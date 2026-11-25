@@ -3,10 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import {
   CheckCircle, ShoppingCart, Shield, ArrowRight,
-  Smartphone, Cpu, PenLine, Bell, Menu, Nfc, LockKeyhole,
+  Smartphone, Cpu, PenLine, Bell, Nfc, LockKeyhole, Truck,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { KonexLogo } from "@/components/konex/KonexLogo";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 import { PayPalButton } from "@/components/PayPalButton";
 import "./checkout.css";
 import cardBasicImg      from "@assets/Konex_Basic_Card_1776031961806.png";
@@ -39,22 +40,10 @@ interface Product {
 
 const PRODUCTS: Product[] = [
   {
-    sku: "KONEX-DIGITAL",
-    name: "Digital Profile",
-    price: "£9.99",
-    priceNote: "One-time",
-    description: "Your professional digital identity online, shareable via link or QR code.",
-    features: ["Custom profile URL", "Lead capture form", "Analytics dashboard", "Unlimited updates"],
-    highlight: false,
-    badge: null,
-    image: null,
-    allowEngraving: false,
-  },
-  {
     sku: "KONEX-BASIC",
     name: "Basic NFC Card",
     price: "£19.99",
-    priceNote: "One-time",
+    priceNote: "Free delivery",
     description: "A clean, professional NFC card that shares your profile with a single tap.",
     features: ["NFC + QR code", "Matte black finish", "Custom profile URL", "Works on iPhone & Android"],
     highlight: false,
@@ -66,9 +55,9 @@ const PRODUCTS: Product[] = [
     sku: "KONEX-PREMIUM",
     name: "Premium NFC Card",
     price: "£49.99",
-    priceNote: "Pre-order",
+    priceNote: "Pre-order · ships in 4–6 weeks",
     description: "Brushed metal finish with laser engraving — make a lasting impression.",
-    features: ["Brushed metal finish", "Laser-engraved logo", "Advanced analytics", "Priority support"],
+    features: ["Brushed metal finish", "Laser-engraved logo", "Ultra-slim profile", "Priority support"],
     highlight: true,
     badge: "Most Popular",
     image: cardPremiumSilver,
@@ -84,9 +73,9 @@ const PRODUCTS: Product[] = [
     sku: "KONEX-ELITE",
     name: "Elite NFC Card",
     price: "£79.99",
-    priceNote: "Pre-order",
-    description: "Luxury materials, white-glove onboarding, and exclusive executive features.",
-    features: ["Luxury materials", "Custom domain", "White-glove setup", "Dedicated manager"],
+    priceNote: "Pre-order · ships in 4–6 weeks",
+    description: "Luxury materials and personal engraving, with priority setup help and a presentation box.",
+    features: ["Luxury materials", "Personal engraving included", "Priority setup help", "Luxury presentation box"],
     highlight: false,
     badge: "Premium",
     image: cardEliteCarbon,
@@ -105,7 +94,7 @@ const COMING_SOON: Product[] = [
     sku: "KONEX-ECO-BAMBOO",
     name: "Eco Bamboo Card",
     price: "£34.99",
-    priceNote: "Pre-order",
+    priceNote: "Coming soon · join the waitlist",
     description: "Crafted from sustainable bamboo. Same NFC power, zero guilt — for the conscious professional.",
     features: ["100% sustainable bamboo", "NFC + QR code", "Laser-engraved finish", "Carbon-neutral delivery"],
     highlight: false,
@@ -119,7 +108,7 @@ const COMING_SOON: Product[] = [
     sku: "KONEX-ECO-STEEL",
     name: "Recycled Steel Card",
     price: "£44.99",
-    priceNote: "Pre-order",
+    priceNote: "Coming soon · join the waitlist",
     description: "Premium recycled stainless steel with full NFC capability. Durable, sustainable, and built to last.",
     features: ["Recycled stainless steel", "NFC + QR code", "Brushed matte finish", "10-year durability guarantee"],
     highlight: false,
@@ -133,7 +122,7 @@ const COMING_SOON: Product[] = [
     sku: "KONEX-EINК",
     name: "Next-Gen E-ink Card",
     price: "£149.99",
-    priceNote: "Pre-order",
+    priceNote: "Coming soon · join the waitlist",
     description: "An NFC card with a dynamic e-ink display that updates your details in real time.",
     features: ["Dynamic e-ink display", "NFC + QR code", "Wireless charging", "App-controlled content"],
     highlight: true,
@@ -291,33 +280,9 @@ export default function CheckoutPage() {
 
   return (
     <div className="kx-checkout">
-      <a href="#checkout-main" className="co-skip">Skip to checkout</a>
-      <header className="co-header">
-        <div className="co-shell co-header-inner">
-          <Link href="/" className="co-logo" aria-label="KONEX home" data-testid="link-logo"><KonexLogo height={36} /></Link>
-          <nav className="co-nav" aria-label="Main navigation">
-            <Link href="/konex-cards#tiers">Cards</Link>
-            <Link href="/konex-cards#benefits">Benefits</Link>
-            <Link href="/konex-cards#compare">Compare</Link>
-            <Link href="/what-is-nfc">What is NFC</Link>
-            <Link href="/auth" data-testid="button-login">Log in</Link>
-            <Link href="/auth?tab=register" className="co-register" data-testid="button-get-started">Sign up free</Link>
-          </nav>
-          <details className="co-mobile-menu">
-            <summary aria-label="Open navigation"><Menu size={22} aria-hidden="true" /></summary>
-            <nav aria-label="Mobile navigation">
-              <Link href="/konex-cards#tiers">Cards</Link>
-              <Link href="/konex-cards#benefits">Benefits</Link>
-              <Link href="/konex-cards#compare">Compare</Link>
-              <Link href="/what-is-nfc">What is NFC</Link>
-              <Link href="/auth">Log in</Link>
-              <Link href="/auth?tab=register">Sign up free</Link>
-            </nav>
-          </details>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <main id="checkout-main" className="co-shell">
+      <main id="kx-main" className="co-shell">
         <section className="co-intro" aria-labelledby="checkout-title">
           <div className="co-eyebrow"><LockKeyhole size={15} aria-hidden="true" /> The next introduction starts here</div>
           <div className="co-intro-row">
@@ -333,7 +298,7 @@ export default function CheckoutPage() {
         <div className="co-layout">
           <div className="co-catalog">
             <section id="checkout-products" aria-labelledby="products-title">
-              <div className="co-section-heading"><h2 id="products-title">Your introduction, upgraded.</h2><span>One-time purchase</span></div>
+              <div className="co-section-heading"><h2 id="products-title">Your introduction, upgraded.</h2><span>One-time purchase · Free delivery</span></div>
               <div className="co-products">
                 {PRODUCTS.map((p) => {
                   const isSelected = selectedSku === p.sku;
@@ -344,12 +309,7 @@ export default function CheckoutPage() {
                     <article key={p.sku} className={`co-product${isSelected ? " is-selected" : ""}`} data-testid={`card-product-${p.sku}`}>
                       <div className="co-product-visual">
                         {p.badge && <span className="co-badge" data-testid={`badge-${p.sku}`}>{p.badge}</span>}
-                        {displayImage ? <img src={displayImage} alt={`${p.name}${activeVariant ? ` — ${activeVariant.label}` : ""}`} data-testid={`img-product-${p.sku}`} /> : (
-                          <div className="co-digital">
-                            <div className="co-digital-icon"><span>KONEX</span><Smartphone size={33} aria-hidden="true" /></div>
-                            <div className="co-digital-copy">Always ready to connect.<small>Your profile. One link.</small></div>
-                          </div>
-                        )}
+                        {displayImage && <img src={displayImage} alt={`${p.name}${activeVariant ? ` — ${activeVariant.label}` : ""}`} data-testid={`img-product-${p.sku}`} />}
                       </div>
                       <div className="co-product-body">
                         <h3 data-testid={`text-product-name-${p.sku}`}>{p.name}</h3>
@@ -370,7 +330,7 @@ export default function CheckoutPage() {
                           <span className="co-price-note" data-testid={p.preOrder ? `badge-preorder-${p.sku}` : undefined}>{p.priceNote}</span>
                         </div>
                         <button type="button" className="co-button co-select" aria-pressed={isSelected} aria-label={`${isSelected ? "Selected" : "Choose"} ${p.name}`} data-testid={`radio-${p.sku}`} onClick={() => chooseProduct(p)}>
-                          {isSelected ? <><CheckCircle size={17} aria-hidden="true" /> Selected</> : <>Choose {p.name === "Digital Profile" ? "profile" : "card"}<ArrowRight size={17} aria-hidden="true" /></>}
+                          {isSelected ? <><CheckCircle size={17} aria-hidden="true" /> Selected</> : <>Choose card<ArrowRight size={17} aria-hidden="true" /></>}
                         </button>
                         {isSelected && <a href="#checkout-order" className="co-review-link">Personalise &amp; review order <ArrowRight size={15} aria-hidden="true" /></a>}
                       </div>
@@ -378,6 +338,9 @@ export default function CheckoutPage() {
                   );
                 })}
               </div>
+              <p className="co-free-profile" data-testid="text-free-profile">
+                Just want a digital profile? It's free — <Link href="/auth?tab=register" data-testid="link-free-profile">create one</Link>
+              </p>
             </section>
 
             <section className="co-soon" aria-labelledby="coming-soon-title">
@@ -392,7 +355,7 @@ export default function CheckoutPage() {
                       <div className="co-eyebrow" data-testid={`badge-${p.sku}`}>Coming soon</div>
                       <h3 data-testid={`text-product-name-${p.sku}`}>{p.name}</h3>
                       <p className="co-product-description">{p.description}</p>
-                      <div className="co-price-row"><span className="co-price" data-testid={`text-price-${p.sku}`}>{p.price}</span><span className="co-price-note">{p.priceNote} · Not yet available</span></div>
+                      <div className="co-price-row"><span className="co-price" data-testid={`text-price-${p.sku}`}>Expected from {p.price}</span><span className="co-price-note">{p.priceNote}</span></div>
                       <button type="button" className="co-button co-select" aria-pressed={selectedSku === p.sku} onClick={() => {
                         chooseProduct(p);
                         document.getElementById("checkout-order")?.scrollIntoView({ block: "start" });
@@ -410,7 +373,7 @@ export default function CheckoutPage() {
               <div className="co-order-empty">
                 <Nfc size={36} aria-hidden="true" />
                 <h3>One card. More possibilities.</h3>
-                <p>Select a profile or card to review your order and add your personal touch.</p>
+                <p>Select a card to review your order and add your personal touch.</p>
                 <a href="#checkout-products" className="co-button">Explore the collection <ArrowRight size={17} aria-hidden="true" /></a>
               </div>
             ) : (
@@ -450,7 +413,8 @@ export default function CheckoutPage() {
                   )
                 ) : (
                   <>
-                    <div className="co-total"><span>Product total</span><strong>{selectedProduct?.price}</strong></div>
+                    <div className="co-total co-delivery" data-testid="text-delivery"><span>Delivery</span><strong>Free</strong></div>
+                    <div className="co-total"><span>Order total</span><strong>{selectedProduct?.price}</strong></div>
                     {isPreOrder && <div className="co-notice" data-testid="notice-preorder"><strong>Pre-order</strong><br />Pay securely today — your card ships within <strong>4–6 weeks</strong> once production is complete.</div>}
                     {configLoading ? <div className="co-loading" role="status" aria-label="Loading payment options" /> : configError ? (
                       <div className="co-notice co-error" role="alert">We couldn't load payment options. Your selection is saved here.<br /><button className="co-link-button" onClick={() => void retryConfig()}>Try again</button></div>
@@ -476,21 +440,13 @@ export default function CheckoutPage() {
             <ul className="co-assurances">
               <li><Shield size={15} aria-hidden="true" />Secure PayPal checkout</li>
               <li><CheckCircle size={15} aria-hidden="true" />One-time purchase. No subscription.</li>
+              <li><Truck size={15} aria-hidden="true" />Free delivery on every card.</li>
               <li><Nfc size={15} aria-hidden="true" />Built for your next introduction.</li>
             </ul>
           </aside>
         </div>
       </main>
-      <footer className="co-footer">
-        <div className="co-shell co-footer-inner">
-          <p>&copy; {new Date().getFullYear()} KONEX. All rights reserved.</p>
-          <nav aria-label="Legal">
-            <Link href="/terms" data-testid="link-footer-terms">Terms of Service</Link>
-            <Link href="/privacy" data-testid="link-footer-privacy">Privacy Policy</Link>
-            <Link href="/refund-policy" data-testid="link-footer-refund">Refund &amp; Return Policy</Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

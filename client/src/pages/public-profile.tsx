@@ -22,6 +22,7 @@ import { socialHandleToUrl } from "@/lib/social-utils";
 import { getTheme, resolveCustomizations, buildThemeCssVars, fontFamilyFromStyle, type ThemeCustomizations } from "@/lib/themes";
 import type { Profile, ProfileBranding, ProfileTextOverrides } from "@shared/schema";
 import { ErrorBoundary } from "@/components/error-boundary";
+import { loadBrandFont } from "@/lib/brand-fonts";
 
 const STORAGE_KEY_PREFIX = "konex_contact_";
 
@@ -105,6 +106,11 @@ export default function PublicProfile() {
     setMeta("twitter:image", photoUrl, "name");
     setMeta("description", desc, "name");
     return () => { document.title = "KONEX - Digital Business Cards"; };
+  }, [profile?.id]);
+
+  // Load the profile's chosen branding font (if any) on demand
+  useEffect(() => {
+    loadBrandFont((profile?.branding as ProfileBranding | undefined)?.fontFamily);
   }, [profile?.id]);
 
   // Track page view once profile loads

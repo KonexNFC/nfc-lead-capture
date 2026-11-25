@@ -9,10 +9,10 @@ import {
   Gem,
   Shield,
   BarChart3,
-  Globe,
   Headphones,
   CreditCard,
   Paintbrush,
+  Gift,
 } from "lucide-react";
 
 import cardBasicImg      from "@assets/Konex_Basic_Card_1776031961806.png";
@@ -38,6 +38,10 @@ export interface TierDetail {
   tagline: string;
   price: string;
   priceNote: string;
+  /** Premium & Elite are made to order and ship in 4–6 weeks. */
+  preOrder: boolean;
+  /** Short call-to-action verb shown on buttons, e.g. "Buy now" or "Pre-order". */
+  ctaVerb: string;
   heroDescription: string;
   icon: typeof Sparkles;
   image: string;
@@ -56,7 +60,9 @@ export const tierDetails: Record<string, TierDetail> = {
     name: "KONEX Basic",
     tagline: "Simple. Smart. Always connected.",
     price: "£19.99",
-    priceNote: "One-time purchase",
+    priceNote: "Free delivery",
+    preOrder: false,
+    ctaVerb: "Buy now",
     heroDescription:
       "The KONEX Basic is your entry into modern networking. A clean, professional NFC card that lets you share your digital profile with a single tap. No frills, just results.",
     icon: Sparkles,
@@ -84,9 +90,11 @@ export const tierDetails: Record<string, TierDetail> = {
     name: "KONEX Premium",
     tagline: "Elevated presence. Premium impression.",
     price: "£49.99",
-    priceNote: "One-time purchase",
+    priceNote: "Pre-order · ships in 4–6 weeks",
+    preOrder: true,
+    ctaVerb: "Pre-order",
     heroDescription:
-      "The KONEX Premium is for professionals who want to stand out. Choose from three stunning metal finishes — silver, stealth black, or copper — each with micro-logo engraving and advanced analytics.",
+      "The KONEX Premium is for professionals who want to stand out. Choose from three stunning metal finishes — silver, stealth black, or copper — each with micro-logo engraving.",
     icon: Crown,
     image: cardPremiumSilver,
     variants: [
@@ -102,11 +110,11 @@ export const tierDetails: Record<string, TierDetail> = {
       { icon: Shield, title: "Brushed metal finish", description: "Premium brushed metal construction in silver, black, or copper — choose what suits your style." },
       { icon: Paintbrush, title: "Micro-logo engraving", description: "Your logo or initials laser-engraved on the card for a personal touch." },
       { icon: CreditCard, title: "Ultra-slim feel", description: "Thinner than a credit card yet incredibly durable. Fits perfectly in any wallet." },
-      { icon: BarChart3, title: "Advanced analytics", description: "Track profile views, lead conversions, and engagement metrics in your dashboard." },
+      { icon: BarChart3, title: "Lead capture & analytics", description: "Full lead-capture & analytics dashboard — included with every KONEX card." },
       { icon: Headphones, title: "Priority support", description: "Direct access to our support team with faster response times." },
       { icon: RefreshCw, title: "Unlimited updates", description: "Change your profile as often as you like. Your card is always current." },
     ],
-    specs: ["Brushed metal finish (3 colours)", "NFC Type A chip", "Laser-engraved logo", "Ultra-slim profile", "Advanced analytics dashboard", "Priority support channel"],
+    specs: ["Brushed metal finish (3 colours)", "NFC Type A chip", "Laser-engraved logo", "Ultra-slim profile", "Full lead-capture & analytics dashboard (included with every card)", "Priority support channel"],
   },
 
   elite: {
@@ -114,9 +122,11 @@ export const tierDetails: Record<string, TierDetail> = {
     name: "KONEX Elite",
     tagline: "For those who move differently.",
     price: "£79.99",
-    priceNote: "One-time purchase",
+    priceNote: "Pre-order · ships in 4–6 weeks",
+    preOrder: true,
+    ctaVerb: "Pre-order",
     heroDescription:
-      "The KONEX Elite is the ultimate networking statement. Choose carbon fibre, brushed gold, or the exclusive carbon-gold edition. White-glove onboarding and executive features included.",
+      "The KONEX Elite is the ultimate networking statement. Choose carbon fibre, brushed gold, or the exclusive carbon-gold edition. Personal engraving, priority setup help and a luxury presentation box included.",
     icon: Gem,
     image: cardEliteCarbon,
     variants: [
@@ -130,13 +140,13 @@ export const tierDetails: Record<string, TierDetail> = {
     gradientTo: "to-amber-500/5",
     features: [
       { icon: Gem, title: "Luxury finishes", description: "Carbon fibre with gold border, brushed gold metal, or the exclusive carbon-gold edition." },
-      { icon: Shield, title: "Discreet branding", description: "Subtle, elegant branding that speaks volumes without saying too much." },
-      { icon: Globe, title: "Custom domain support", description: "Use your own domain for your profile link. Full brand control." },
-      { icon: Headphones, title: "White-glove onboarding", description: "Personal setup assistance to ensure your profile is perfect from day one." },
-      { icon: BarChart3, title: "Executive analytics", description: "Comprehensive analytics with export capabilities and team management features." },
-      { icon: Crown, title: "Executive-grade NFC", description: "Extended range NFC chip for faster, more reliable connections every time." },
+      { icon: Paintbrush, title: "Personal engraving included", description: "Your name and title laser-engraved on the card at no extra cost." },
+      { icon: Headphones, title: "Priority setup help", description: "We'll help you set up your profile by email, so it's ready before your card arrives." },
+      { icon: Gift, title: "Luxury presentation box", description: "Delivered in a presentation box, ready to keep or give as a gift." },
+      { icon: Crown, title: "Extended-range NFC chip", description: "An extended-range chip for faster, more reliable taps." },
+      { icon: BarChart3, title: "Lead capture & analytics", description: "Full lead-capture & analytics dashboard — included with every KONEX card." },
     ],
-    specs: ["3 luxury finish options", "Extended-range NFC chip", "Custom domain support", "White-glove onboarding", "Executive analytics suite", "Dedicated account manager"],
+    specs: ["3 luxury finish options", "Extended-range NFC chip", "Personal engraving included", "Priority setup help by email", "Luxury presentation box", "Full lead-capture & analytics dashboard (included with every card)"],
   },
 };
 

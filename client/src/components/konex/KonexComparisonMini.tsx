@@ -2,23 +2,24 @@ import { Check, X } from "lucide-react";
 
 const features = [
   { name: "NFC one-tap sharing", basic: true, premium: true, elite: true },
-  { name: "Digital profile page", basic: true, premium: true, elite: true },
-  { name: "Lead capture form", basic: true, premium: true, elite: true },
+  { name: "Free digital profile page", basic: true, premium: true, elite: true },
+  { name: "Lead-capture & analytics dashboard", basic: true, premium: true, elite: true },
   { name: "QR code backup", basic: true, premium: true, elite: true },
   { name: "Unlimited profile updates", basic: true, premium: true, elite: true },
+  { name: "Free delivery", basic: true, premium: true, elite: true },
   { name: "Premium card finish", basic: false, premium: true, elite: true },
   { name: "Logo engraving", basic: false, premium: true, elite: true },
-  { name: "Advanced analytics", basic: false, premium: true, elite: true },
   { name: "Priority support", basic: false, premium: true, elite: true },
-  { name: "Custom domain", basic: false, premium: false, elite: true },
-  { name: "White-glove onboarding", basic: false, premium: false, elite: true },
-  { name: "Dedicated account manager", basic: false, premium: false, elite: true },
+  { name: "Personal engraving included", basic: false, premium: false, elite: true },
+  { name: "Priority setup help", basic: false, premium: false, elite: true },
+  { name: "Luxury presentation box", basic: false, premium: false, elite: true },
+  { name: "Extended-range NFC chip", basic: false, premium: false, elite: true },
 ];
 
 const tiers = [
-  { key: "basic" as const, name: "Basic", price: "£19.99", href: "/konex-cards/basic" },
-  { key: "premium" as const, name: "Premium", price: "£49.99", href: "/konex-cards/premium", popular: true },
-  { key: "elite" as const, name: "Elite", price: "£79.99", href: "/konex-cards/elite" },
+  { key: "basic" as const, name: "Basic", price: "£19.99", availability: "Buy now", href: "/konex-cards/basic" },
+  { key: "premium" as const, name: "Premium", price: "£49.99", availability: "Pre-order · ships in 4–6 weeks", href: "/konex-cards/premium", popular: true },
+  { key: "elite" as const, name: "Elite", price: "£79.99", availability: "Pre-order · ships in 4–6 weeks", href: "/konex-cards/elite" },
 ];
 
 export default function KonexComparisonMini() {
@@ -41,6 +42,7 @@ export default function KonexComparisonMini() {
                   <th key={tier.key} className="compare-tier-col" data-testid={`th-${tier.key}`}>
                     <span className="compare-tier-name">{tier.name}</span>
                     <span className="compare-tier-price">{tier.price}</span>
+                    <span className="compare-tier-availability" data-testid={`text-compare-availability-${tier.key}`}>{tier.availability}</span>
                     {tier.popular && <span className="compare-popular-badge">Most Popular</span>}
                   </th>
                 ))}

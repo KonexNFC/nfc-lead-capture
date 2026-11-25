@@ -3,8 +3,8 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, ArrowLeft, Check } from "lucide-react";
-import KonexNav from "@/components/konex/KonexNav";
-import KonexFooter from "@/components/konex/KonexFooter";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 import { tierDetails } from "@/components/konex/konex-data";
 
 export default function KonexCardsTierPage({ tierId }: { tierId: string }) {
@@ -29,9 +29,9 @@ export default function KonexCardsTierPage({ tierId }: { tierId: string }) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <KonexNav variant="tier" />
+      <SiteHeader />
 
-      <main className="flex-1">
+      <main id="kx-main" className="flex-1">
         <section className="relative pt-20 pb-24 px-4 overflow-hidden">
           <div className={`absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] ${tier.gradientFrom} via-background to-background`} />
 
@@ -88,8 +88,13 @@ export default function KonexCardsTierPage({ tierId }: { tierId: string }) {
 
             <div className="flex items-baseline justify-center gap-2" data-testid="text-tier-price">
               <span className="text-5xl md:text-6xl font-display font-bold">{tier.price}</span>
-              <span className="text-lg text-muted-foreground">{tier.priceNote}</span>
+              <span className="text-lg text-muted-foreground" data-testid="text-tier-price-note">{tier.priceNote}</span>
             </div>
+            {tier.preOrder && (
+              <p className="text-sm font-medium text-muted-foreground" data-testid="text-tier-delivery">
+                Free delivery
+              </p>
+            )}
 
             <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto" data-testid="text-tier-description">
               {tier.heroDescription}
@@ -98,7 +103,7 @@ export default function KonexCardsTierPage({ tierId }: { tierId: string }) {
             <div className="flex flex-col sm:flex-row items-center gap-4 justify-center">
               <Link href={`/checkout?sku=${activeSku}`}>
                 <Button size="lg" className="h-14 px-8 rounded-full text-lg font-semibold shadow-xl shadow-primary/20" data-testid="button-tier-order">
-                  Buy Now — {tier.price}
+                  {tier.ctaVerb} — {tier.price}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -172,7 +177,7 @@ export default function KonexCardsTierPage({ tierId }: { tierId: string }) {
             <div className="flex flex-col sm:flex-row items-center gap-4 justify-center">
               <Link href={`/checkout?sku=${activeSku}`}>
                 <Button size="lg" className="h-14 px-10 rounded-full text-lg font-semibold shadow-xl shadow-primary/20" data-testid="button-tier-final-order">
-                  Buy Now — {tier.price}
+                  {tier.ctaVerb} — {tier.price}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -186,7 +191,7 @@ export default function KonexCardsTierPage({ tierId }: { tierId: string }) {
         </section>
       </main>
 
-      <KonexFooter />
+      <SiteFooter />
     </div>
   );
 }

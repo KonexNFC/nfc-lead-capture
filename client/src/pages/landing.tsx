@@ -1,23 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "wouter";
-import { ArrowRight, Check, ChevronDown, Layers, Menu, Nfc, Plus, QrCode, RefreshCw, Share2, Smartphone, Users, X } from "lucide-react";
-import { KonexLogo } from "@/components/konex/KonexLogo";
+import { ArrowRight, Check, ChevronDown, Layers, Nfc, Plus, QrCode, RefreshCw, Share2, Smartphone, Users } from "lucide-react";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 import { HomepageTestimonials } from "@/components/homepage/HomepageTestimonials";
 import cardInHand from "@assets/IMG_7743_1771669634221.jpeg";
 import "./homepage.css";
 
-const navigation = [
-  { href: "/konex-cards", label: "NFC Cards", id: "konex-cards" },
-  { href: "#how-it-works", label: "How it works", id: "how-it-works" },
-  { href: "#use-cases", label: "Use cases", id: "use-cases" },
-  { href: "#features", label: "Features", id: "features" },
-  { href: "/what-is-nfc", label: "What is NFC?", id: "what-is-nfc" },
-];
-
 const products = [
-  { name: "Basic", price: "£19.99", image: "/img/card-basic.webp", description: "Matte black. Clean & professional.", href: "/konex-cards/basic" },
-  { name: "Premium", price: "£49.99", image: "/img/card-premium.webp", description: "Brushed metal. Silver, Black or Copper.", href: "/konex-cards/premium" },
-  { name: "Elite", price: "£79.99", image: "/img/card-elite.webp", description: "Carbon, Gold or Carbon-Gold edition.", href: "/konex-cards/elite" },
+  { name: "Basic", price: "£19.99", note: "Free delivery", image: "/img/card-basic.webp", description: "Matte black. Clean & professional.", href: "/konex-cards/basic" },
+  { name: "Premium", price: "£49.99", note: "Pre-order · ships in 4–6 weeks", image: "/img/card-premium.webp", description: "Brushed metal. Silver, Black or Copper.", href: "/konex-cards/premium" },
+  { name: "Elite", price: "£79.99", note: "Pre-order · ships in 4–6 weeks", image: "/img/card-elite.webp", description: "Carbon, Gold or Carbon-Gold edition.", href: "/konex-cards/elite" },
 ];
 
 const faqs = [
@@ -28,47 +21,15 @@ const faqs = [
 ];
 
 export default function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   useEffect(() => {
-    if (!menuOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        document.getElementById("kx-menu-toggle")?.focus();
-      }
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen]);
+    // Sections are rendered client-side, so scroll to a hash target (e.g. /#how-it-works) after mount.
+    const id = window.location.hash.slice(1);
+    if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  }, []);
 
   return (
     <div className="kx-home">
-      <a href="#kx-main" className="kx-skip">Skip to content</a>
-      <header className="kx-header">
-        <div className="kx-shell kx-header-inner">
-          <Link href="/" className="kx-brand" aria-label="KONEX home"><KonexLogo height={35} /></Link>
-          <nav className="kx-desktop-nav" aria-label="Main navigation">
-            {navigation.map(item => item.href.startsWith("#")
-              ? <a key={item.id} href={item.href} data-testid={`nav-${item.id}`}>{item.label}</a>
-              : <Link key={item.id} href={item.href} data-testid={`nav-${item.id}`}>{item.label}</Link>)}
-          </nav>
-          <div className="kx-account">
-            <Link href="/auth" data-testid="button-login">Log in</Link>
-            <Link href="/konex-cards" className="kx-button kx-header-cta" data-testid="button-nav-get-card">Get your card <ArrowRight aria-hidden="true" /></Link>
-            <button id="kx-menu-toggle" className="kx-menu-button" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="kx-mobile-menu" onClick={() => setMenuOpen(!menuOpen)} data-testid="button-nav-menu">
-              {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-        {menuOpen && <nav id="kx-mobile-menu" className="kx-mobile-nav" aria-label="Mobile navigation">
-          {navigation.map(item => item.href.startsWith("#")
-            ? <a key={item.id} href={item.href} onClick={() => setMenuOpen(false)} data-testid={`menu-${item.id}`}>{item.label}</a>
-            : <Link key={item.id} href={item.href} onClick={() => setMenuOpen(false)} data-testid={`menu-${item.id}`}>{item.label}</Link>)}
-          <Link href="/auth?tab=register" onClick={() => setMenuOpen(false)}>Create your digital profile</Link>
-          <Link href="/auth" onClick={() => setMenuOpen(false)} data-testid="menu-login">Log in</Link>
-        </nav>}
-      </header>
+      <SiteHeader />
 
       <main id="kx-main">
         <section className="kx-hero" aria-labelledby="kx-hero-title">
@@ -146,7 +107,7 @@ export default function LandingPage() {
                   <img src={product.image} alt={`KONEX ${product.name} NFC business card`} loading="lazy" width={330} height={220} />
                 </Link>
                 <div><div className="kx-product-heading"><h3>{product.name}</h3>{product.name === "Premium" && <span className="kx-product-tag">Metal collection</span>}</div><p>{product.description}</p></div>
-                <div className="kx-product-buy"><div className="kx-product-price">{product.price}<small>Card price</small></div><Link href={product.href} className="kx-button kx-button-outline" aria-label={`Explore ${product.name} card at ${product.price}`}>Explore <ArrowRight aria-hidden="true" /></Link></div>
+                <div className="kx-product-buy"><div className="kx-product-price">{product.price}<small>{product.note}</small></div><Link href={product.href} className="kx-button kx-button-outline" aria-label={`Explore ${product.name} card at ${product.price}`}>Explore <ArrowRight aria-hidden="true" /></Link></div>
               </article>)}
             </div>
           </div>
@@ -172,23 +133,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="kx-footer">
-        <div className="kx-shell">
-          <div className="kx-footer-top">
-            <Link href="/" className="kx-brand" aria-label="KONEX home"><KonexLogo height={32} /></Link>
-            <p>Real conversations.<br />Better-connected people.</p>
-            <nav aria-label="Footer navigation" className="kx-footer-links"><Link href="/konex-cards">NFC Cards</Link><Link href="/what-is-nfc">What is NFC?</Link><Link href="/auth">Log in</Link></nav>
-          </div>
-          <div className="kx-footer-bottom">
-            <span>© {new Date().getFullYear()} KONEX. All rights reserved.</span>
-            <nav aria-label="Legal" className="kx-footer-links">
-              <Link href="/terms" data-testid="link-landing-footer-terms">Terms of Service</Link>
-              <Link href="/privacy" data-testid="link-landing-footer-privacy">Privacy Policy</Link>
-              <Link href="/refund-policy" data-testid="link-landing-footer-refund">Refund &amp; Return Policy</Link>
-            </nav>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

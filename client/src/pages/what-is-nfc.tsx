@@ -2,8 +2,9 @@ import { useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Smartphone, CreditCard, Trees, Recycle, Tag, Users, ShoppingCart, Building2, CalendarCheck, Nfc } from "lucide-react";
-import { KonexLogo } from "@/components/konex/KonexLogo";
+import { Smartphone, CreditCard, Trees, Recycle, Tag, Users, ShoppingCart, Building2, CalendarCheck, Nfc } from "lucide-react";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 
 const materials = [
   {
@@ -91,30 +92,9 @@ export default function WhatIsNfcPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <nav className="w-full border-b border-border/50 backdrop-blur-sm sticky top-0 z-50 bg-background/80">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer" data-testid="link-logo-home">
-              <KonexLogo height={36} />
-            </div>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/">
-              <Button variant="ghost" size="sm" data-testid="button-back-home">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back
-              </Button>
-            </Link>
-            <Link href="/auth?tab=register">
-              <Button className="font-semibold shadow-lg shadow-primary/20" data-testid="button-get-started-nfc">
-                Get Started
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <SiteHeader />
 
-      <main className="flex-1">
+      <main id="kx-main" className="flex-1">
         <section className="relative pt-16 pb-20 px-4 overflow-hidden">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background" />
 
@@ -241,9 +221,7 @@ export default function WhatIsNfcPage() {
         </section>
       </main>
 
-      <footer className="py-8 border-t border-border/50 text-center text-muted-foreground text-sm">
-        <p>&copy; {new Date().getFullYear()} KONEX. All rights reserved.</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
