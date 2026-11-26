@@ -920,7 +920,7 @@ export default function AppearancePage() {
           <div className="flex flex-col sm:flex-row gap-2 mt-2">
             <Button
               className="flex-1"
-              onClick={() => { setUpgradeModalOpen(false); window.location.href = "/konex-cards"; }}
+              onClick={() => { setUpgradeModalOpen(false); window.location.href = "/pricing"; }}
               data-testid="button-upgrade-plan"
             >
               <Sparkles className="h-4 w-4 mr-1.5" />

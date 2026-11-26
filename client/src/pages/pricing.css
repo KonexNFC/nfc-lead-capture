@@ -1,0 +1,56 @@
+/* /pricing — tokens from components/site/premium.css; hero styles from nfc-products.css */
+.kx-pr-hero { border-bottom: 0; }
+
+.kx-pr-toggle { display: inline-flex; padding: 4px; border: 1px solid var(--d-line-strong); border-radius: 999px; flex-shrink: 0; }
+.kx-pr-toggle button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 999px; background: transparent; color: var(--d-muted); font: 600 14px/1 "Inter", sans-serif; transition: background-color .2s ease, color .2s ease; }
+.kx-pr-toggle button[aria-pressed="true"] { background: var(--d-text); color: var(--d-bg); }
+.kx-pr-save { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--d-gold); }
+.kx-pr-toggle button[aria-pressed="true"] .kx-pr-save { color: #8a6a32; }
+
+.kx-pr-plans-section { padding-bottom: clamp(72px, 9vw, 128px); }
+.kx-pr-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.kx-pr-plan { display: flex; flex-direction: column; padding: clamp(28px, 3vw, 40px); border: 1px solid var(--d-line); border-radius: 20px; background: var(--d-surface); }
+.kx-pr-plan-pro { border-color: rgba(214, 181, 126, .45); background: linear-gradient(180deg, rgba(214,181,126,.07), transparent 40%), var(--d-surface); }
+.kx-pr-plan h2 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.kx-pr-price { display: flex; align-items: baseline; gap: 10px; margin-top: 22px; }
+.kx-pr-amount { font-family: "Satoshi", "Inter", sans-serif; font-size: clamp(44px, 4vw, 58px); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.kx-pr-period { color: var(--d-muted); font-size: 15px; }
+.kx-pr-blurb { margin-top: 14px; min-height: 3.3em; color: var(--d-muted); font-size: 16px; }
+.kx-pr-plan .kx-btn { margin-top: 24px; width: 100%; }
+.kx-pr-launch { margin-top: 12px; font-size: 13px; color: var(--d-gold); text-align: center; }
+.kx-pr-plan ul { list-style: none; padding: 26px 0 0; margin: 26px 0 0; border-top: 1px solid var(--d-line); display: grid; gap: 12px; }
+.kx-pr-plan li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; font-size: 15.5px; line-height: 1.5; }
+.kx-pr-plan li svg { width: 16px; height: 16px; margin-top: 3px; color: var(--d-gold); }
+
+.kx-pr-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.kx-pr-card { display: flex; flex-direction: column; height: 100%; padding: 20px 20px 24px; border: 1px solid var(--d-line); border-radius: 18px; transition: border-color .25s ease; }
+.kx-pr-card:hover { border-color: var(--d-gold); }
+.kx-pr-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; }
+.kx-pr-card-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 22px; }
+.kx-pr-card-name { font-family: "Satoshi", "Inter", sans-serif; font-size: 22px; font-weight: 600; }
+.kx-pr-card-price { font-family: "Satoshi", "Inter", sans-serif; font-size: 22px; font-weight: 700; }
+.kx-pr-card-note { margin-top: 6px; font-size: 13px; color: var(--d-muted); }
+.kx-pr-card-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 15px; font-weight: 600; }
+.kx-pr-card-cta svg { width: 15px; height: 15px; }
+.kx-pr-card:hover .kx-pr-card-cta { color: var(--d-gold-strong); }
+
+.kx-pr-products { display: flex; justify-content: space-between; align-items: center; gap: 32px; margin-top: 20px; padding: 28px 32px; border: 1px solid var(--d-line); border-radius: 18px; background: var(--d-surface); transition: border-color .25s ease; }
+.kx-pr-products:hover { border-color: var(--d-gold); }
+.kx-pr-products > span:first-child { display: grid; gap: 6px; }
+.kx-pr-products-title { font-family: "Satoshi", "Inter", sans-serif; font-size: 21px; font-weight: 600; }
+.kx-pr-products-body { color: var(--d-muted); font-size: 15.5px; }
+.kx-pr-products-price { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; font-weight: 600; color: var(--d-gold); }
+.kx-pr-products-price svg { width: 16px; height: 16px; }
+
+@media (max-width: 1000px) {
+  .kx-pr-plans, .kx-pr-cards { grid-template-columns: 1fr; max-width: 560px; }
+  .kx-pr-blurb { min-height: 0; }
+}
+@media (max-width: 600px) {
+  .kx-pr-toggle { width: 100%; }
+  .kx-pr-toggle button { flex: 1; justify-content: center; padding-inline: 12px; }
+  .kx-pr-products { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kx-pr-toggle button, .kx-pr-card, .kx-pr-products { transition: none; }
+}

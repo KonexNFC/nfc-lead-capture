@@ -127,15 +127,6 @@
 .kx-review-error button { color: var(--d-gold); background: transparent; border: 0; text-decoration: underline; padding: 8px; font: inherit; }
 
 /* FAQ */
-.kx-faq-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(48px, 6vw, 96px); }
-.kx-faq-grid .kx-display { margin-top: 20px; }
-.kx-faq details { border-bottom: 1px solid var(--d-line); }
-.kx-faq details:first-child { border-top: 1px solid var(--d-line); }
-.kx-faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0; font-family: "Satoshi", sans-serif; font-size: 19px; font-weight: 600; }
-.kx-faq summary::-webkit-details-marker { display: none; }
-.kx-faq summary svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--d-gold); transition: transform .25s ease; }
-.kx-faq details[open] summary svg { transform: rotate(45deg); }
-.kx-faq details p { padding: 0 40px 24px 0; color: var(--d-muted); }
 
 /* Finale */
 .kx-finale { border-top: 1px solid var(--d-line); background: radial-gradient(60% 120% at 100% 100%, rgba(214,181,126,.08), transparent 60%); }
@@ -163,7 +154,6 @@
   .kx-hero-visual { aspect-ratio: 4 / 3.4; justify-self: stretch; }
   .kx-steps { grid-template-columns: 1fr; }
   .kx-steps li, .kx-steps li + li { padding: 26px 0; border-left: 0; border-bottom: 1px solid var(--d-line); }
-  .kx-faq-grid { grid-template-columns: 1fr; gap: 28px; }
   .kx-finale-inner { flex-direction: column; align-items: flex-start; }
   .kx-review-list { grid-template-columns: 1fr; gap: 0; }
   .kx-mock-stage { grid-template-columns: 1fr; justify-items: center; padding: 28px 20px 110px; }
@@ -181,8 +171,6 @@
   .kx-teams-list > div, .kx-teams-list > div:nth-child(even) { padding: 22px 0; border-left: 0; }
   .kx-product { grid-template-columns: 1fr; gap: 18px; }
   .kx-product-buy { grid-column: auto; }
-  .kx-faq summary { font-size: 17px; }
-  .kx-faq details p { padding-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kx-home *, .kx-home *::before, .kx-home *::after { animation: none !important; transition: none !important; }

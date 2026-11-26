@@ -44,7 +44,7 @@ const cards = [
 const teamPoints = [
   { title: "Central card assignment", body: "Assign every card from one dashboard." },
   { title: "Team performance", body: "Taps and leads for each person, side by side." },
-  { title: "Company branding", body: "Your colours and theme on every profile." },
+  { title: "Company branding", body: "Your logo, brand colour and a default profile theme." },
   { title: "Reassign when people leave", body: "Move a card to a new starter in seconds." },
 ];
 
