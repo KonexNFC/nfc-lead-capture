@@ -18,11 +18,8 @@ export default function NfcProductsPage() {
   useReveal(rootRef);
 
   useEffect(() => {
-    const previous = document.title;
-    document.title = "NFC Menu Tags, Wristbands & Stickers for Business | KONEX";
     const id = window.location.hash.slice(1);
     if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
-    return () => { document.title = previous; };
   }, []);
 
   function requestQuote(id: QuoteProductId) {

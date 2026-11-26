@@ -18,6 +18,7 @@ import {
   sendAdminQuoteRequestNotification,
 } from "./email";
 import { quoteRequestInputSchema, quoteProductLabel, QUOTE_STATUSES } from "@shared/quotes";
+import { buildSitemap } from "./seo";
 import {
   SKU_CATALOG,
   createPayPalOrder,
@@ -291,6 +292,11 @@ export async function registerRoutes(
 
   // Register object storage routes
   registerObjectStorageRoutes(app);
+
+  // ── Sitemap, generated from the shared list of public pages ──────────────
+  app.get("/sitemap.xml", (_req, res) => {
+    res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(buildSitemap());
+  });
 
   // ── OG meta injection for social crawlers ─────────────────────────────────
   app.get('/u/:slug', async (req, res, next) => {

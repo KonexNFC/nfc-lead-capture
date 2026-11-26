@@ -129,6 +129,11 @@
     font-family: var(--font-display);
     @apply tracking-tight font-bold;
   }
+  /* Baseline visible keyboard focus. Zero specificity, so component focus styles still win. */
+  :where(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #d6b57e;
+    outline-offset: 3px;
+  }
 }
 
 @layer utilities {

@@ -10,6 +10,7 @@ import { lazy, Suspense } from "react";
 
 // Eagerly loaded — first thing users see
 import LandingPage from "@/pages/landing";
+import { SeoManager } from "@/components/site/SeoManager";
 
 // Lazy loaded — only downloaded when the user navigates to that route
 const AuthPage = lazy(() => import("@/pages/auth"));
@@ -204,6 +205,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <SeoManager />
         <Router />
         <Toaster />
       </TooltipProvider>

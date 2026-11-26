@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "wouter";
 import { Shield, Mail, AlertCircle, CheckCircle2, Clock, CreditCard, PackageX, PenLine, CalendarX, Smartphone } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
@@ -6,8 +5,6 @@ import SiteFooter from "@/components/site/SiteFooter";
 
 const LAST_UPDATED = "25 November 2026";
 const SUPPORT_EMAIL = "support@konexnfc.com";
-const PAGE_DESCRIPTION =
-  "KONEX refund and return policy for NFC business cards and digital profiles sold in the UK: 14-day returns, faulty items, pre-order cancellations and refund timing.";
 
 interface PolicySection {
   id: string;
@@ -103,17 +100,6 @@ const sections: PolicySection[] = [
 ];
 
 export default function RefundPolicyPage() {
-  useEffect(() => {
-    document.title = "Refund & Return Policy | KONEX";
-    let meta = document.querySelector('meta[name="description"]');
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.setAttribute("name", "description");
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute("content", PAGE_DESCRIPTION);
-    return () => { document.title = "KONEX - Digital Business Cards"; };
-  }, []);
 
   return (
     <div className="min-h-screen" style={{ background: "#13131A", color: "#fff" }}>

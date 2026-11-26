@@ -4,8 +4,8 @@
   "description": "Create and share digital business cards with NFC tap, QR codes, and smart actions. Capture leads and grow your network.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050a14",
-  "theme_color": "#0ea5e9",
+  "background_color": "#0c0d10",
+  "theme_color": "#0c0d10",
   "orientation": "portrait-primary",
   "categories": ["business", "productivity"],
   "icons": [

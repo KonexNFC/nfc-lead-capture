@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "wouter";
 import { ArrowRight, Check, Plus } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import { useReveal } from "@/hooks/use-reveal";
+import { PRICING_FAQS as faqs } from "@shared/faqs";
 import "@/components/site/premium.css";
 import "./nfc-products.css";
 import "./pricing.css";
@@ -34,23 +35,12 @@ const cards = [
   { name: "Elite", price: "£79.99", note: "Pre-order · ships in 4–6 weeks", href: "/konex-cards/elite", image: "/img/card-elite.webp" },
 ];
 
-const faqs = [
-  { q: "Is there a contract?", a: "No. Pro is billed monthly or yearly and you can cancel at any time." },
-  { q: "What happens to my card if I stop Pro?", a: "It keeps working. Your profile moves to the Free plan, so your card, lead form and analytics all carry on." },
-  { q: "Which currency are prices in?", a: "All prices are in pounds sterling (GBP)." },
-];
 
 /** Plans (Free / Pro / Teams) plus one-time card prices. Pro billing isn't live yet — every user currently gets Pro. */
 export default function PricingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [billing, setBilling] = useState<Billing>("monthly");
   useReveal(rootRef);
-
-  useEffect(() => {
-    const previous = document.title;
-    document.title = "Pricing — Free & Pro Plans, NFC Cards | KONEX";
-    return () => { document.title = previous; };
-  }, []);
 
   return (
     <div className="kx-dark kx-np kx-pricing" ref={rootRef}>
@@ -136,7 +126,7 @@ export default function PricingPage() {
         <section className="kx-section kx-faq kx-rule" aria-labelledby="pricing-faq-title">
           <div className="kx-shell kx-faq-grid">
             <div data-reveal><p className="kx-eyebrow">Questions</p><h2 id="pricing-faq-title" className="kx-display">Pricing, answered.</h2></div>
-            <div>{faqs.map((f) => <details key={f.q}><summary>{f.q}<Plus aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div>
+            <div>{faqs.map((f) => <details key={f.question}><summary>{f.question}<Plus aria-hidden="true" /></summary><p>{f.answer}</p></details>)}</div>
           </div>
         </section>
       </main>

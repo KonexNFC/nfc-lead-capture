@@ -4,3 +4,4 @@
 - [Marketing evidence](marketing-evidence.md) — public claims need evidence; confirmed product facts (pre-order, free delivery, real Elite perks) live here.
 - [PayPal hosted fields](paypal-fields.md) — SDK styling is restricted; verify layout separately from sandbox payment capture.
 - [Screenshot verification](screenshot-verification.md) — full-page captures hide scroll-reveal content and lazy images; use tall viewports instead.
+- [SEO injection](seo-injection.md) — server injects per-route head tags; in Express 5 catch-all use req.originalUrl, not req.path; OG images as JPG.

@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "wouter";
 import { Shield, Users, UserCheck, Zap, CreditCard, Key, AlertTriangle, Wifi, XCircle, Mail } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
@@ -93,18 +92,6 @@ const bulletSections = [
 ];
 
 export default function TermsPage() {
-  useEffect(() => {
-    document.title = "Terms of Service | KONEX NFC";
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) {
-      meta.setAttribute("content", "Read the KONEX NFC Terms of Service to understand your rights and responsibilities when using our platform.");
-    } else {
-      const tag = document.createElement("meta");
-      tag.name = "description";
-      tag.content = "Read the KONEX NFC Terms of Service to understand your rights and responsibilities when using our platform.";
-      document.head.appendChild(tag);
-    }
-  }, []);
 
   return (
     <div className="min-h-screen" style={{ background: "#13131A", color: "#fff" }}>

@@ -5,6 +5,7 @@ import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import { QuoteRequestForm } from "@/components/site/QuoteRequestForm";
 import { useReveal } from "@/hooks/use-reveal";
+import { TEAMS_FAQS as faqs } from "@shared/faqs";
 import { QUANTITY_BANDS } from "@shared/quotes";
 import "@/components/site/premium.css";
 import "./nfc-products.css";
@@ -40,12 +41,6 @@ const finishes = [
   { name: "Elite", body: "Carbon and gold finishes with engraving.", note: "Pre-order · ships in 4–6 weeks", href: "/konex-cards/elite" },
 ];
 
-const faqs = [
-  { q: "Is there a minimum order?", a: "Team orders start at 10 cards. For fewer, you can order cards individually from the cards page." },
-  { q: "How long does it take?", a: "Premium and Elite cards are on pre-order and ship in 4–6 weeks. Include your deadline in the quote request and we'll confirm timings." },
-  { q: "What happens when someone leaves?", a: "Reassign their card to a new starter from the team dashboard. There's no need to order a new card." },
-  { q: "Does my team need an app?", a: "No. Cards work with the phone's built-in NFC or camera, and the people they meet don't need an app either." },
-];
 
 /** KONEX for Teams & Business — bulk card orders with team management. */
 export default function TeamsPage() {
@@ -53,10 +48,7 @@ export default function TeamsPage() {
   useReveal(rootRef);
 
   useEffect(() => {
-    const previous = document.title;
-    document.title = "KONEX for Teams — NFC Business Cards for Your Whole Team";
     if (window.location.hash === "#quote") requestAnimationFrame(() => document.getElementById("quote")?.scrollIntoView());
-    return () => { document.title = previous; };
   }, []);
 
   function goToQuote(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -168,7 +160,7 @@ export default function TeamsPage() {
         <section className="kx-section kx-faq kx-rule" aria-labelledby="teams-faq-title">
           <div className="kx-shell kx-faq-grid">
             <div data-reveal><p className="kx-eyebrow">Questions</p><h2 id="teams-faq-title" className="kx-display">Team orders, answered.</h2></div>
-            <div>{faqs.map((f) => <details key={f.q}><summary>{f.q}<Plus aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div>
+            <div>{faqs.map((f) => <details key={f.question}><summary>{f.question}<Plus aria-hidden="true" /></summary><p>{f.answer}</p></details>)}</div>
           </div>
         </section>
 

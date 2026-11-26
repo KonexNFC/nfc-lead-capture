@@ -7,6 +7,7 @@ import { HomepageTestimonials } from "@/components/homepage/HomepageTestimonials
 import { AfterTheTapMockup } from "@/components/homepage/AfterTheTapMockup";
 import { NFC_PRODUCTS } from "@/components/site/nfc-products-data";
 import { useReveal } from "@/hooks/use-reveal";
+import { HOMEPAGE_FAQS as faqs } from "@shared/faqs";
 import cardInHand from "@assets/IMG_7743_1771669634221.jpeg";
 import "@/components/site/premium.css";
 import "./homepage.css";
@@ -48,14 +49,6 @@ const teamPoints = [
   { title: "Reassign when people leave", body: "Move a card to a new starter in seconds." },
 ];
 
-const faqs = [
-  { question: "Does the other person need an app?", answer: "No. A tap with an NFC-enabled phone opens your profile in their browser. They can also scan the QR code on your card." },
-  { question: "What if their phone doesn’t support NFC?", answer: "They can scan the QR code instead, or you can share your profile link by message or email." },
-  { question: "Can I change my details later?", answer: "Yes. Update your profile from your dashboard at any time. Your card points to the same profile, so there's nothing to reprint." },
-  { question: "Do I need a subscription?", answer: "No. Your profile is free; Pro adds premium themes and extras." },
-  { question: "Can I use KONEX for my team?", answer: "Yes. Assign cards to your team, brand every profile and see taps and leads per person from one dashboard." },
-  { question: "Can you supply custom NFC products for my business?", answer: "Yes. We supply menu tags, wristbands, stickers, review stands, key fobs and smart poster tags with your logo and colours — and can create something bespoke. Request a quote and we'll come back with options." },
-];
 
 export default function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);

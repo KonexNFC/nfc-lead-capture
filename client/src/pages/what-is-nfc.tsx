@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -76,19 +75,6 @@ const applications = [
 ];
 
 export default function WhatIsNfcPage() {
-  useEffect(() => {
-    document.title = "What is NFC? - NFC Business Cards | KONEX";
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) {
-      meta.setAttribute("content", "Learn about NFC business cards: materials, types, and modern applications. Discover how KONEX NFC cards revolutionize professional networking.");
-    } else {
-      const newMeta = document.createElement("meta");
-      newMeta.name = "description";
-      newMeta.content = "Learn about NFC business cards: materials, types, and modern applications. Discover how KONEX NFC cards revolutionize professional networking.";
-      document.head.appendChild(newMeta);
-    }
-    return () => { document.title = "KONEX - Digital Business Cards"; };
-  }, []);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

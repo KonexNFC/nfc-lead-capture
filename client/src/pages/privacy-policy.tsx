@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "wouter";
 import { Shield, Database, Share2, Lock, UserCheck, Cookie, RefreshCw, Mail } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
@@ -82,18 +81,6 @@ const prose = [
 ];
 
 export default function PrivacyPolicyPage() {
-  useEffect(() => {
-    document.title = "Privacy Policy | KONEX NFC";
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) {
-      meta.setAttribute("content", "Read the KONEX NFC privacy policy to understand how we collect, use, and protect your personal data.");
-    } else {
-      const tag = document.createElement("meta");
-      tag.name = "description";
-      tag.content = "Read the KONEX NFC privacy policy to understand how we collect, use, and protect your personal data.";
-      document.head.appendChild(tag);
-    }
-  }, []);
 
   return (
     <div className="min-h-screen" style={{ background: "#13131A", color: "#fff" }}>
