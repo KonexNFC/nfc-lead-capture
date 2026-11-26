@@ -206,6 +206,25 @@ export const unknownCardTaps = pgTable("unknown_card_taps", {
   lastIpAddress: text("last_ip_address"),
 });
 
+// Business quote requests (NFC products & team cards) from the public site
+export const quoteRequests = pgTable("quote_requests", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  company: text("company").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  product: text("product").notNull(),
+  quantityBand: text("quantity_band").notNull(),
+  staffCount: integer("staff_count"),
+  message: text("message"),
+  logoUrl: text("logo_url"),
+  source: text("source"),
+  status: text("status").notNull().default("new"),
+  ipAddress: text("ip_address"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const cardAssignmentsHistory = pgTable("card_assignments_history", {
   id: serial("id").primaryKey(),
   cardId: integer("card_id").notNull(),
@@ -408,6 +427,8 @@ export type CardAssignment = typeof cardAssignmentsHistory.$inferSelect;
 export type InsertCardAssignment = z.infer<typeof insertCardAssignmentSchema>;
 export type UnknownCardTap = typeof unknownCardTaps.$inferSelect;
 export type InsertUnknownCardTap = z.infer<typeof insertUnknownCardTapSchema>;
+export type QuoteRequest = typeof quoteRequests.$inferSelect;
+export type InsertQuoteRequest = typeof quoteRequests.$inferInsert;
 
 export type Organization = typeof organizations.$inferSelect;
 export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;

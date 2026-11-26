@@ -6,9 +6,10 @@ import "./site-chrome.css";
 
 const navigation = [
   { href: "/konex-cards", label: "NFC Cards", id: "konex-cards" },
-  { href: "/#how-it-works", label: "How it works", id: "how-it-works" },
+  { href: "/nfc-products", label: "NFC Products", id: "nfc-products" },
+  { href: "/teams", label: "Teams", id: "teams" },
+  { href: "/pricing", label: "Pricing", id: "pricing" },
   { href: "/#use-cases", label: "Use cases", id: "use-cases" },
-  { href: "/#features", label: "Features", id: "features" },
   { href: "/what-is-nfc", label: "What is NFC?", id: "what-is-nfc" },
 ];
 

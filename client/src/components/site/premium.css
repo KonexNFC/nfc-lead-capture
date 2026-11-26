@@ -1,0 +1,72 @@
+/* Shared premium dark design language for public marketing pages.
+   Apply `kx-dark` to the page root. One warm accent (champagne) used sparingly. */
+.kx-dark {
+  --d-bg: #0c0d10;
+  --d-surface: #131519;
+  --d-raise: #1a1d22;
+  --d-line: rgba(236, 231, 220, 0.12);
+  --d-line-strong: rgba(236, 231, 220, 0.22);
+  --d-text: #ece8df;
+  --d-muted: #a9aaae;
+  --d-gold: #d6b57e;
+  --d-gold-strong: #e6c896;
+  --d-gold-ink: #17130b;
+  min-height: 100dvh;
+  background: var(--d-bg);
+  color: var(--d-text);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.kx-dark *, .kx-dark *::before, .kx-dark *::after { box-sizing: border-box; }
+.kx-dark :is(h1, h2, h3, h4, p, figure, blockquote, ul, ol, dl, dd) { margin: 0; }
+.kx-dark :is(h1, h2, h3, h4) { font-family: "Satoshi", "Inter", sans-serif; color: var(--d-text); }
+.kx-dark a { color: inherit; text-decoration: none; }
+.kx-dark :is(a, button, summary, input, select, textarea):focus-visible { outline: 2px solid var(--d-gold); outline-offset: 4px; }
+.kx-dark button, .kx-dark summary { cursor: pointer; }
+.kx-dark img { max-width: 100%; }
+
+.kx-dark .kx-shell { width: min(1280px, calc(100% - 96px)); margin-inline: auto; }
+.kx-dark .kx-section { padding-block: clamp(80px, 10vw, 144px); scroll-margin-top: 24px; }
+.kx-dark .kx-rule { border-top: 1px solid var(--d-line); }
+
+.kx-dark .kx-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--d-gold); }
+.kx-dark .kx-eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; opacity: 0.7; }
+.kx-dark .kx-display { font-size: clamp(40px, 4.4vw, 68px); font-weight: 700; line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }
+.kx-dark .kx-lede { color: var(--d-muted); font-size: clamp(17px, 1.35vw, 20px); line-height: 1.65; max-width: 560px; }
+.kx-dark .kx-accent { color: var(--d-gold); }
+
+.kx-dark .kx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; padding: 14px 26px; border-radius: 999px; font-weight: 600; font-size: 15px; letter-spacing: 0.01em; border: 1px solid transparent; transition: background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s ease; white-space: nowrap; }
+.kx-dark .kx-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+.kx-dark .kx-btn-gold { background: var(--d-gold); color: var(--d-gold-ink); }
+.kx-dark .kx-btn-gold:hover { background: var(--d-gold-strong); transform: translateY(-1px); }
+.kx-dark .kx-btn-ghost { border-color: var(--d-line-strong); color: var(--d-text); }
+.kx-dark .kx-btn-ghost:hover { border-color: var(--d-gold); color: var(--d-gold-strong); }
+.kx-dark .kx-btn[disabled] { opacity: .6; cursor: not-allowed; transform: none; }
+.kx-dark .kx-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: var(--d-text); border-bottom: 1px solid var(--d-line-strong); padding-bottom: 3px; transition: color .2s ease, border-color .2s ease; }
+.kx-dark .kx-link:hover { color: var(--d-gold-strong); border-color: var(--d-gold); }
+.kx-dark .kx-link svg { width: 15px; height: 15px; }
+
+.kx-dark .kx-heading-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; margin-bottom: clamp(40px, 5vw, 72px); }
+.kx-dark .kx-heading-row > div { max-width: 720px; }
+.kx-dark .kx-heading-row .kx-display { margin-top: 20px; }
+
+/* Gentle scroll reveal. Elements are visible by default; JS adds `kx-reveal-ready` before observing. */
+.kx-reveal-ready [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+.kx-reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .kx-dark .kx-shell { width: calc(100% - 56px); }
+  .kx-dark .kx-heading-row { flex-direction: column; align-items: flex-start; gap: 20px; }
+}
+@media (max-width: 600px) {
+  .kx-dark { font-size: 16px; }
+  .kx-dark .kx-shell { width: calc(100% - 40px); }
+  .kx-dark .kx-display { font-size: clamp(34px, 9vw, 44px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kx-reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .kx-dark .kx-btn, .kx-dark .kx-link { transition: none; }
+  .kx-dark .kx-btn:hover { transform: none; }
+}

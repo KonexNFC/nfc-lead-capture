@@ -15,7 +15,9 @@ import {
   sendShippedEmail,
   sendRefundEmail,
   sendAdminDisputeAlert,
+  sendAdminQuoteRequestNotification,
 } from "./email";
+import { quoteRequestInputSchema, quoteProductLabel, QUOTE_STATUSES } from "@shared/quotes";
 import {
   SKU_CATALOG,
   createPayPalOrder,
@@ -39,6 +41,31 @@ async function ensureUnknownCardTapsTable() {
       last_user_agent text,
       last_ip_address text
     );
+  `);
+}
+
+async function ensureQuoteRequestsTable() {
+  // Idempotent startup DDL (same approach as unknown_card_taps).
+  const { pool } = await import("./db");
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS quote_requests (
+      id serial PRIMARY KEY,
+      name text NOT NULL,
+      company text NOT NULL,
+      email text NOT NULL,
+      phone text,
+      product text NOT NULL,
+      quantity_band text NOT NULL,
+      staff_count integer,
+      message text,
+      logo_url text,
+      source text,
+      status text NOT NULL DEFAULT 'new',
+      ip_address text,
+      created_at timestamp DEFAULT now(),
+      updated_at timestamp DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS quote_requests_created_at_idx ON quote_requests (created_at);
   `);
 }
 
@@ -336,6 +363,8 @@ export async function registerRoutes(
   // Ensure new tables exist, then seed DB
   ensureUnknownCardTapsTable()
     .catch((err) => console.error("[STARTUP] Failed to ensure unknown_card_taps table:", err))
+    .then(() => ensureQuoteRequestsTable())
+    .catch((err) => console.error("[STARTUP] Failed to ensure quote_requests table:", err))
     .then(() => seedDatabase())
     .catch(console.error);
 
@@ -609,6 +638,63 @@ export async function registerRoutes(
     res.json({ ok: true });
   });
 
+  // === Quote Requests (Public, rate-limited) ===
+  const quoteRateLimits = new Map<string, { count: number; resetAt: number }>();
+  app.post("/api/quote-requests", async (req, res) => {
+    // req.ip is proxy-aware in production ("trust proxy" set in auth setup)
+    const ip = req.ip || "unknown";
+    const now = Date.now();
+    Array.from(quoteRateLimits.entries()).forEach(([k, v]) => { if (v.resetAt < now) quoteRateLimits.delete(k); });
+    const entry = quoteRateLimits.get(ip);
+    if (entry && entry.resetAt > now && entry.count >= 3) {
+      return res.status(429).json({ message: "Too many requests. Please try again in a few minutes." });
+    }
+    if (!entry || entry.resetAt <= now) quoteRateLimits.set(ip, { count: 1, resetAt: now + 10 * 60_000 });
+    else entry.count++;
+
+    const parsed = quoteRequestInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: parsed.error.errors[0]?.message || "Please check the form and try again." });
+    }
+    const input = parsed.data;
+    try {
+      const created = await storage.createQuoteRequest({
+        name: input.name,
+        company: input.company,
+        email: input.email,
+        phone: input.phone || null,
+        product: input.product,
+        quantityBand: input.quantityBand,
+        staffCount: input.staffCount ?? null,
+        message: input.message || null,
+        logoUrl: input.logoUrl ?? null,
+        source: input.source ?? null,
+        ipAddress: ip,
+      });
+      if (!created) {
+        return res.status(429).json({ message: "We're receiving a lot of requests right now. Please email us instead." });
+      }
+      const adminEmail = process.env.ADMIN_EMAIL || "info@konexnfc.com";
+      sendAdminQuoteRequestNotification({
+        adminEmail,
+        id: created.id,
+        name: created.name,
+        company: created.company,
+        email: created.email,
+        phone: created.phone,
+        product: quoteProductLabel(created.product),
+        quantityBand: created.quantityBand,
+        staffCount: created.staffCount,
+        message: created.message,
+        logoUrl: created.logoUrl,
+      }).catch((e) => console.error("[email] quote notification failed:", e));
+      res.status(201).json({ ok: true, id: created.id });
+    } catch (err) {
+      console.error("[quote-requests] create failed:", err);
+      res.status(500).json({ message: "We couldn't send your request. Please try again." });
+    }
+  });
+
   // === Analytics (Authenticated) ===
   app.get("/api/analytics/overview", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
@@ -647,6 +733,22 @@ export async function registerRoutes(
     if (!req.user?.isAdmin) return res.status(403).json({ message: "Admin access required" });
     next();
   }
+
+  app.get("/api/admin/quote-requests", requireAdmin, async (_req, res) => {
+    const rows = await storage.listQuoteRequests(500);
+    // The visitor IP is only kept for abuse handling; don't send it to the browser.
+    res.json(rows.map(({ ipAddress: _ip, ...rest }) => rest));
+  });
+
+  app.patch("/api/admin/quote-requests/:id", requireAdmin, async (req, res) => {
+    const id = Number(req.params.id);
+    const parsed = z.object({ status: z.enum(QUOTE_STATUSES) }).safeParse(req.body);
+    if (!Number.isInteger(id) || !parsed.success) return res.status(400).json({ message: "Invalid status" });
+    const updated = await storage.updateQuoteRequestStatus(id, parsed.data.status);
+    if (!updated) return res.status(404).json({ message: "Quote request not found" });
+    const { ipAddress: _ip, ...rest } = updated;
+    res.json(rest);
+  });
 
   app.get("/api/admin/analytics", requireAdmin, async (_req, res) => {
     const analytics = await storage.getAdminAnalytics();

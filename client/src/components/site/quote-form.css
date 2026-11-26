@@ -1,0 +1,33 @@
+/* Quote request form — inherits tokens from .kx-dark */
+.kx-quote-form { display: grid; gap: 28px; }
+.kx-quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; }
+.kx-field { display: grid; gap: 8px; align-content: start; }
+.kx-field-wide { grid-column: 1 / -1; }
+.kx-field > label, .kx-field-label { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--d-text); }
+.kx-field > label span, .kx-field-label span { color: var(--d-muted); font-weight: 400; margin-left: 6px; }
+.kx-field :is(input, select, textarea) { width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--d-line-strong); background: var(--d-bg); color: var(--d-text); font: inherit; font-size: 16px; transition: border-color .2s ease; }
+.kx-field textarea { resize: vertical; min-height: 120px; }
+.kx-field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--d-muted) 50%), linear-gradient(135deg, var(--d-muted) 50%, transparent 50%); background-position: calc(100% - 20px) 22px, calc(100% - 15px) 22px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+.kx-field select option { background: var(--d-surface); color: var(--d-text); }
+.kx-field :is(input, select, textarea):hover { border-color: rgba(236, 231, 220, .35); }
+.kx-field :is(input, select, textarea):focus { border-color: var(--d-gold); outline: none; box-shadow: 0 0 0 3px rgba(214, 181, 126, .2); }
+.kx-logo-upload { position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 12px 14px; border: 1px dashed var(--d-line-strong); border-radius: 10px; color: var(--d-muted); font-size: 15px; cursor: pointer; transition: border-color .2s ease, color .2s ease; }
+.kx-logo-upload:hover, .kx-logo-upload:focus-within { border-color: var(--d-gold); color: var(--d-text); }
+.kx-logo-upload:focus-within { outline: 2px solid var(--d-gold); outline-offset: 3px; }
+.kx-logo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.kx-logo-upload svg, .kx-logo-chip svg { width: 16px; height: 16px; flex-shrink: 0; }
+.kx-logo-chip { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 8px 8px 14px; border: 1px solid var(--d-line-strong); border-radius: 10px; font-size: 15px; }
+.kx-logo-chip span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kx-logo-chip button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--d-muted); }
+.kx-logo-chip button:hover { background: var(--d-raise); color: var(--d-text); }
+.kx-field-error { color: #f0a7a0; font-size: 14px; }
+.kx-quote-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.kx-quote-actions p { color: var(--d-muted); font-size: 14px; max-width: 360px; }
+.kx-quote-done { display: grid; gap: 12px; justify-items: start; padding: 8px 0; }
+.kx-quote-done svg { width: 36px; height: 36px; color: var(--d-gold); }
+.kx-quote-done h3 { font-size: 26px; letter-spacing: -.02em; }
+.kx-quote-done p { color: var(--d-muted); max-width: 460px; }
+.kx-quote-done strong { color: var(--d-text); font-weight: 600; }
+@media (max-width: 700px) {
+  .kx-quote-grid { grid-template-columns: 1fr; }
+}

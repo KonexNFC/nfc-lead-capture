@@ -21,6 +21,7 @@ import {
   Palette,
   BarChart2,
   Package,
+  Inbox,
   Sun,
   Moon,
 } from "lucide-react";
@@ -59,6 +60,7 @@ function LayoutShellInner({ children }: LayoutShellProps) {
       { name: 'Admin Panel', href: '/dashboard/admin', icon: Shield },
       { name: 'Card Inventory', href: '/dashboard/admin/cards', icon: CreditCard },
       { name: 'Orders', href: '/dashboard/admin/orders', icon: Package },
+      { name: 'Quote Requests', href: '/dashboard/admin/quotes', icon: Inbox },
     ] : []),
   ];
 

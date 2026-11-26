@@ -1,7 +1,7 @@
 import { db, pool } from "./db";
 import {
   users, profiles, leads, siteSettings, testimonials,
-  cards, cardTapEvents, cardAssignmentsHistory, unknownCardTaps,
+  cards, cardTapEvents, cardAssignmentsHistory, unknownCardTaps, quoteRequests,
   organizations, organizationMembers, organizationInvitations, organizationCards,
   profileEvents,
   orders, checkoutActivationTokens, webhookEvents,
@@ -14,6 +14,7 @@ import {
   type CardTapEvent, type InsertCardTapEvent,
   type CardAssignment, type InsertCardAssignment,
   type UnknownCardTap,
+  type QuoteRequest, type InsertQuoteRequest,
   type Organization, type InsertOrganization,
   type OrganizationMember, type InsertOrganizationMember,
   type OrganizationInvitation, type InsertOrganizationInvitation,
@@ -102,6 +103,11 @@ export interface IStorage {
   recordUnknownCardTap(cardCode: string, meta?: { userAgent?: string | null; ipAddress?: string | null }): Promise<void>;
   listUnknownCardTaps(limit?: number): Promise<UnknownCardTap[]>;
   deleteUnknownCardTaps(cardCodes: string[]): Promise<void>;
+
+  // Quote Requests
+  createQuoteRequest(entry: InsertQuoteRequest): Promise<QuoteRequest | null>;
+  listQuoteRequests(limit?: number): Promise<QuoteRequest[]>;
+  updateQuoteRequestStatus(id: number, status: string): Promise<QuoteRequest | undefined>;
 
   // Organizations
   createOrganization(org: InsertOrganization): Promise<Organization>;
@@ -677,6 +683,35 @@ export class DatabaseStorage implements IStorage {
           },
         });
     });
+  }
+
+  async createQuoteRequest(entry: InsertQuoteRequest): Promise<QuoteRequest | null> {
+    // Bound table growth from the public form: at most 200 new requests per
+    // 24 hours site-wide. The advisory transaction lock serialises inserts so
+    // concurrent submissions cannot exceed the cap. Returns null when capped.
+    const MAX_PER_DAY = 200;
+    return await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(874512002)`);
+      const [{ value: recent }] = await tx
+        .select({ value: count() })
+        .from(quoteRequests)
+        .where(gte(quoteRequests.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000)));
+      if (Number(recent) >= MAX_PER_DAY) return null;
+      const [created] = await tx.insert(quoteRequests).values(entry).returning();
+      return created;
+    });
+  }
+
+  async listQuoteRequests(limit = 500): Promise<QuoteRequest[]> {
+    return await db.select().from(quoteRequests).orderBy(desc(quoteRequests.createdAt)).limit(limit);
+  }
+
+  async updateQuoteRequestStatus(id: number, status: string): Promise<QuoteRequest | undefined> {
+    const [updated] = await db.update(quoteRequests)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(quoteRequests.id, id))
+      .returning();
+    return updated;
   }
 
   async listUnknownCardTaps(limit = 1000): Promise<UnknownCardTap[]> {

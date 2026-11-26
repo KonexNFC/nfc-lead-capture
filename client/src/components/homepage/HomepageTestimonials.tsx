@@ -14,10 +14,10 @@ export function HomepageTestimonials() {
   if (!isLoading && !isError && !customerTestimonials?.length) return null;
 
   return (
-    <section id="testimonials" className="kx-section kx-reviews" aria-labelledby="kx-reviews-title">
+    <section id="testimonials" className="kx-section kx-reviews kx-rule" aria-labelledby="kx-reviews-title">
       <div className="kx-shell">
-        <div className="kx-section-heading">
-          <div><p className="kx-eyebrow">In their own words</p><h2 id="kx-reviews-title" className="kx-section-title">On the other side of the tap.</h2></div>
+        <div className="kx-heading-row">
+          <div><p className="kx-eyebrow">In their own words</p><h2 id="kx-reviews-title" className="kx-display">On the other side of the tap.</h2></div>
         </div>
         {isLoading ? <div className="kx-review-loading" role="status" aria-label="Loading customer testimonials" /> : isError ? (
           <p className="kx-review-error" role="status">Customer stories couldn’t load. <button type="button" onClick={() => void refetch()}>Try again</button></p>

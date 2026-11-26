@@ -402,3 +402,61 @@ export async function sendAdminDisputeAlert(params: {
     console.error(`[EMAIL ERROR] Dispute alert:`, err);
   }
 }
+
+// ─── Admin: new business quote request ────────────────────────────────────────
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+}
+
+export async function sendAdminQuoteRequestNotification(params: {
+  adminEmail: string;
+  id: number;
+  name: string;
+  company: string;
+  email: string;
+  phone?: string | null;
+  product: string;
+  quantityBand: string;
+  staffCount?: number | null;
+  message?: string | null;
+  logoUrl?: string | null;
+}): Promise<void> {
+  try {
+    const { client, fromEmail } = await getSendGridClient();
+    const adminUrl = `${BASE}/dashboard/admin/quotes`;
+    const rows: [string, string][] = [
+      ['Name', params.name],
+      ['Company', params.company],
+      ['Email', params.email],
+      ...(params.phone ? [['Phone', params.phone] as [string, string]] : []),
+      ['Product', params.product],
+      ['Quantity', params.quantityBand],
+      ...(params.staffCount ? [['Staff', String(params.staffCount)] as [string, string]] : []),
+      ...(params.logoUrl ? [['Logo', `${BASE}${params.logoUrl}`] as [string, string]] : []),
+    ];
+    const text = `New KONEX quote request #${params.id}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${params.message ? `Message:\n${params.message}\n\n` : ''}Manage quote requests: ${adminUrl}`;
+    await client.send({
+      to: params.adminEmail,
+      from: { email: fromEmail, name: 'KONEX Quotes' },
+      replyTo: params.email,
+      subject: `Quote request — ${params.product} (${params.quantityBand}) from ${params.company}`,
+      text,
+      html: emailWrapper(`
+        <div style="background:#f9fafb;border-radius:12px;padding:32px;border:1px solid #e5e7eb;">
+          <h2 style="font-size:18px;font-weight:700;color:#111;margin:0 0 16px;">New quote request</h2>
+          <table style="border-collapse:collapse;width:100%;">
+            ${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#888;font-size:14px;width:120px;vertical-align:top;">${k}</td><td style="padding:6px 0;font-size:14px;color:#111;">${escapeHtml(v)}</td></tr>`).join('')}
+          </table>
+          ${params.message ? `<p style="font-size:14px;color:#333;line-height:1.6;margin:16px 0 0;white-space:pre-wrap;">${escapeHtml(params.message)}</p>` : ''}
+          <div style="text-align:center;margin:24px 0 0;">
+            <a href="${adminUrl}" style="display:inline-block;background:#111;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">View Quote Requests</a>
+          </div>
+        </div>
+      `),
+    });
+    console.log(`[EMAIL] Admin quote request notification sent for #${params.id}`);
+  } catch (err) {
+    console.error(`[EMAIL ERROR] Admin quote request notification:`, err);
+  }
+}

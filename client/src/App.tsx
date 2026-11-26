@@ -35,6 +35,7 @@ const AnalyticsPage = lazy(() => import("@/pages/dashboard/analytics"));
 const AdminTestimonials = lazy(() => import("@/pages/dashboard/admin/testimonials"));
 const AdminCards = lazy(() => import("@/pages/dashboard/admin/cards"));
 const AdminOrders = lazy(() => import("@/pages/dashboard/admin/orders"));
+const AdminQuotes = lazy(() => import("@/pages/dashboard/admin/quotes"));
 const OrganizationDashboard = lazy(() => import("@/pages/dashboard/organization/index"));
 const OrganizationMembers = lazy(() => import("@/pages/dashboard/organization/members"));
 const OrganizationCards = lazy(() => import("@/pages/dashboard/organization/cards"));
@@ -49,6 +50,9 @@ const CheckoutActivatePage = lazy(() => import("@/pages/checkout/activate"));
 const RefundPolicyPage = lazy(() => import("@/pages/refund-policy"));
 const PrivacyPolicyPage = lazy(() => import("@/pages/privacy-policy"));
 const TermsPage = lazy(() => import("@/pages/terms"));
+const NfcProductsPage = lazy(() => import("@/pages/nfc-products"));
+const TeamsPage = lazy(() => import("@/pages/teams"));
+const PricingPage = lazy(() => import("@/pages/pricing"));
 const LayoutShell = lazy(() => import("@/components/layout-shell").then(m => ({ default: m.LayoutShell })));
 
 const PageLoader = () => (
@@ -90,6 +94,9 @@ function Router() {
           {(params) => <KonexCardsTierPage tierId={params.tierId} />}
         </Route>
         <Route path="/what-is-nfc" component={WhatIsNfcPage} />
+        <Route path="/nfc-products" component={NfcProductsPage} />
+        <Route path="/teams" component={TeamsPage} />
+        <Route path="/pricing" component={PricingPage} />
         <Route path="/forgot-password" component={ForgotPasswordPage} />
         <Route path="/reset-password" component={ResetPasswordPage} />
         <Route path="/t/:cardCode">
@@ -182,6 +189,9 @@ function Router() {
         </Route>
         <Route path="/dashboard/admin/orders">
           <ProtectedRoute component={AdminOrders} adminOnly />
+        </Route>
+        <Route path="/dashboard/admin/quotes">
+          <ProtectedRoute component={AdminQuotes} adminOnly />
         </Route>
 
         <Route component={NotFound} />

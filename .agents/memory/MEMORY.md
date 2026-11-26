@@ -3,3 +3,4 @@
 - [Dependency remediation](dependency-security.md) — avoid forcing styling migrations for unpatched advisories; preserve storage dependency compatibility.
 - [Marketing evidence](marketing-evidence.md) — public claims need evidence; confirmed product facts (pre-order, free delivery, real Elite perks) live here.
 - [PayPal hosted fields](paypal-fields.md) — SDK styling is restricted; verify layout separately from sandbox payment capture.
+- [Screenshot verification](screenshot-verification.md) — full-page captures hide scroll-reveal content and lazy images; use tall viewports instead.
