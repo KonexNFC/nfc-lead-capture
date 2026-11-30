@@ -1,4 +1,4 @@
-import { Mail, MessageCircle, Phone, Link2, Bell } from "lucide-react";
+import { Mail, MessageCircle, MessageSquare, Phone, Globe, Building2, Bell } from "lucide-react";
 
 /**
  * Illustrative mockup of a KONEX profile (with lead form) and the leads dashboard.
@@ -10,18 +10,25 @@ export function AfterTheTapMockup() {
       <div className="kx-mock-stage" aria-hidden="true">
         <div className="kx-mock-phone">
           <div className="kx-mock-notch" />
-          <div className="kx-mock-avatar">AR</div>
+          <div className="kx-mock-cover" />
+          <img className="kx-mock-photo" src="/img/alex-rivera.webp" alt="" width={72} height={72} loading="lazy" />
           <strong className="kx-mock-name">Alex Rivera</strong>
-          <span className="kx-mock-role">Partner · Rivera & Co.</span>
+          <span className="kx-mock-role">Managing Partner</span>
+          <span className="kx-mock-company"><Building2 />Rivera &amp; Co. Property · London</span>
           <div className="kx-mock-actions">
-            <span><Phone /></span><span><MessageCircle /></span><span><Mail /></span><span><Link2 /></span>
+            <span><i className="kx-mock-call"><Phone /></i>Call</span>
+            <span><i className="kx-mock-text"><MessageSquare /></i>Text</span>
+            <span><i className="kx-mock-wa"><MessageCircle /></i>WhatsApp</span>
+            <span><i className="kx-mock-mail"><Mail /></i>Email</span>
           </div>
-          <div className="kx-mock-form">
-            <small>Share your details with Alex</small>
-            <span className="kx-mock-input">Priya Shah</span>
-            <span className="kx-mock-input">priya@northlane.co</span>
-            <span className="kx-mock-input kx-mock-input-muted">Company</span>
-            <span className="kx-mock-submit">Exchange contact</span>
+          <ul className="kx-mock-contact">
+            <li><Phone />+44 7700 900 418</li>
+            <li><Mail />alex@riveraandco.co.uk</li>
+            <li><Globe />riveraandco.co.uk</li>
+          </ul>
+          <div className="kx-mock-buttons">
+            <span className="kx-mock-save">Save Contact</span>
+            <span className="kx-mock-submit">Exchange Contact</span>
           </div>
         </div>
 
