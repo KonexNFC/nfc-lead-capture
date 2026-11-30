@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "vOIEP_kMEU0DVlSJW198s"
+uri = "file://generated-artifacts/konex-audit-2026-11-30.md"
+type = "text"
+title = "KONEX technical & functional audit"
+description = "Read-only audit of konexnfc.com: findings with evidence, classification of 40 features, P0–P3 remediation plan, KONEX TABLE readiness and an incremental architecture."
+logical_id = "e7753282-ec9f-43a2-959e-53aadad4815c"
+content_hash = "sha256:08abd6dfac2db9ba2fd3ec37bc29d3b344fb6955d9017cc45b0cad62586c2026"
+size = 38074
+mtime_ms = 1796034359559
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:c72d213a-c8f0-420c-ac39-f0eb7f022132/e7753282-ec9f-43a2-959e-53aadad4815c/6f3cde0c-9220-48b9-93a9-1f7b3fc6779b"
+storage_version_token = "1796034367571414"
+content_type = "text/markdown"
