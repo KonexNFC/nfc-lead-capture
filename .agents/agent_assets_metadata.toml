@@ -14,3 +14,17 @@ mtime_ms = 1796034359559
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:c72d213a-c8f0-420c-ac39-f0eb7f022132/e7753282-ec9f-43a2-959e-53aadad4815c/6f3cde0c-9220-48b9-93a9-1f7b3fc6779b"
 storage_version_token = "1796034367571414"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "0zz4G7Ps0nv7RFBrtmxlE"
+uri = "file://generated-artifacts/vvip-fasttrack-teams-assessment-2026-11-30.md"
+type = "text"
+title = "VVIP FastTrack: KONEX Teams onboarding assessment"
+description = "Feature-by-feature verdicts with code references and test results, exact onboarding steps using today's dashboard, and a prioritised plan for the missing pieces."
+logical_id = "e4f0a802-1999-4ca7-904a-a4c2db60006d"
+content_hash = "sha256:c743463a5ef1e6692c255a107461efb2b51766b6b0d2d92259cdc047b7bd53f2"
+size = 17364
+mtime_ms = 1796037816842
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:c72d213a-c8f0-420c-ac39-f0eb7f022132/e4f0a802-1999-4ca7-904a-a4c2db60006d/b1d6295c-7ffc-4640-b448-7961eae86505"
+storage_version_token = "1796037837036846"
+content_type = "text/markdown"
