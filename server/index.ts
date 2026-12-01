@@ -98,7 +98,7 @@ async function waitForDb(maxRetries = 12): Promise<void> {
   // Bind the port immediately so the proxy doesn't see "connection refused"
   // while we wait for Neon to wake up.
   httpServer.listen(
-    { port, host: "0.0.0.0", reusePort: true },
+    { port, host: "0.0.0.0", ...(process.platform === "linux" ? { reusePort: true } : {}) },
     () => { log(`serving on port ${port}`); },
   );
 
