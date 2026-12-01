@@ -6,3 +6,4 @@
 - [Screenshot verification](screenshot-verification.md) — full-page captures hide scroll-reveal content and lazy images; use tall viewports instead.
 - [SEO injection](seo-injection.md) — server injects per-route head tags; in Express 5 catch-all use req.originalUrl, not req.path; OG images as JPG.
 - [Teams clients & safe org testing](teams-clients.md) — VVIP FastTrack founder profile must be preserved; dev sends real email, so test org flows without email endpoints.
+- [Email provider](email-provider.md) — app email moved SendGrid→Resend (SendGrid account terminated); Resend key must start re_, not SG.

@@ -1,7 +1,15 @@
-// SendGrid email integration via Replit connector (connection:conn_sendgrid_01KGTZG5GDMAJN99QWA90VEKZM)
-import sgMail from '@sendgrid/mail';
+// Resend email integration via Replit connector.
+// (Previously SendGrid; that account was terminated in Nov 2026.)
 
-let connectionSettings: any;
+type MailAddress = { email: string; name?: string };
+type MailMessage = {
+  to: string;
+  from: MailAddress;
+  subject: string;
+  text?: string;
+  html?: string;
+  replyTo?: string;
+};
 
 async function getCredentials() {
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
@@ -15,8 +23,8 @@ async function getCredentials() {
     throw new Error('X_REPLIT_TOKEN not found for repl/depl');
   }
 
-  connectionSettings = await fetch(
-    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=sendgrid',
+  const connectionSettings = await fetch(
+    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=resend',
     {
       headers: {
         'Accept': 'application/json',
@@ -25,16 +33,40 @@ async function getCredentials() {
     }
   ).then(res => res.json()).then(data => data.items?.[0]);
 
-  if (!connectionSettings || (!connectionSettings.settings.api_key || !connectionSettings.settings.from_email)) {
-    throw new Error('SendGrid not connected');
+  if (!connectionSettings || !connectionSettings.settings?.api_key || !connectionSettings.settings?.from_email) {
+    throw new Error('Resend not connected');
   }
-  return { apiKey: connectionSettings.settings.api_key, email: connectionSettings.settings.from_email };
+  return { apiKey: connectionSettings.settings.api_key as string, email: connectionSettings.settings.from_email as string };
 }
 
-async function getSendGridClient() {
+async function getMailClient() {
   const { apiKey, email } = await getCredentials();
-  sgMail.setApiKey(apiKey);
-  return { client: sgMail, fromEmail: email };
+  const client = {
+    async send(msg: MailMessage): Promise<void> {
+      const from = msg.from.name ? `${msg.from.name} <${msg.from.email}>` : msg.from.email;
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'User-Agent': 'konex-server',
+        },
+        body: JSON.stringify({
+          from,
+          to: [msg.to],
+          subject: msg.subject,
+          text: msg.text,
+          html: msg.html,
+          ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        throw new Error(`Resend API ${res.status}: ${body.slice(0, 300)}`);
+      }
+    },
+  };
+  return { client, fromEmail: email };
 }
 
 const BASE = process.env.APP_BASE_URL || 'https://konexnfc.com';
@@ -59,7 +91,7 @@ function emailWrapper(body: string) {
 
 export async function sendPasswordResetEmail(toEmail: string, resetUrl: string): Promise<void> {
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     await client.send({
       to: toEmail,
       from: { email: fromEmail, name: 'KONEX' },
@@ -93,7 +125,7 @@ export async function sendOrganizationInviteEmail(
   acceptUrl: string,
 ): Promise<void> {
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     await client.send({
       to: toEmail,
       from: { email: fromEmail, name: 'KONEX' },
@@ -128,7 +160,7 @@ export async function sendLeadNotificationEmail(
   leadDetails: { email?: string | null; telephone?: string | null; whatsapp?: string | null; company?: string | null; note?: string | null },
 ): Promise<void> {
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     const rows = [
       leadDetails.email && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Email</td><td style="padding:4px 0;font-size:14px;color:#333;">${leadDetails.email}</td></tr>`,
       leadDetails.telephone && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Phone</td><td style="padding:4px 0;font-size:14px;color:#333;">${leadDetails.telephone}</td></tr>`,
@@ -169,7 +201,7 @@ export async function sendActivationEmail(
   const activationUrl = `${BASE}/checkout/activate?token=${activationToken}`;
   const name = customerName || 'there';
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     await client.send({
       to: toEmail,
       from: { email: fromEmail, name: 'KONEX' },
@@ -211,7 +243,7 @@ export async function sendWelcomeEmail(
   const profileUrl = `${BASE}/u/${profileSlug}`;
   const isPhysical = productType === 'physical_card';
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     await client.send({
       to: toEmail,
       from: { email: fromEmail, name: 'KONEX' },
@@ -255,7 +287,7 @@ export async function sendAdminOrderNotification(params: {
   shippingAddress?: string;
 }): Promise<void> {
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     const adminUrl = `${BASE}/dashboard/admin/orders`;
     await client.send({
       to: params.adminEmail,
@@ -294,7 +326,7 @@ export async function sendShippedEmail(
   trackingInfo?: string,
 ): Promise<void> {
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     await client.send({
       to: toEmail,
       from: { email: fromEmail, name: 'KONEX' },
@@ -335,7 +367,7 @@ export async function sendRefundEmail(
 ): Promise<void> {
   const name = customerName || "there";
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     await client.send({
       to: toEmail,
       from: { email: fromEmail, name: "KONEX" },
@@ -375,7 +407,7 @@ export async function sendAdminDisputeAlert(params: {
   reason?: string;
 }): Promise<void> {
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     const adminUrl = `${BASE}/dashboard/admin/orders`;
     await client.send({
       to: params.adminEmail,
@@ -423,7 +455,7 @@ export async function sendAdminQuoteRequestNotification(params: {
   logoUrl?: string | null;
 }): Promise<void> {
   try {
-    const { client, fromEmail } = await getSendGridClient();
+    const { client, fromEmail } = await getMailClient();
     const adminUrl = `${BASE}/dashboard/admin/quotes`;
     const rows: [string, string][] = [
       ['Name', params.name],
