@@ -12,6 +12,10 @@ type MailMessage = {
 };
 
 async function getCredentials() {
+  // Local/off-Replit fallback: plain env vars.
+  if (process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL) {
+    return { apiKey: process.env.RESEND_API_KEY, email: process.env.RESEND_FROM_EMAIL };
+  }
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY
     ? 'repl ' + process.env.REPL_IDENTITY
