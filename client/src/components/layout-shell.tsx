@@ -61,6 +61,7 @@ function LayoutShellInner({ children }: LayoutShellProps) {
       { name: 'Card Inventory', href: '/dashboard/admin/cards', icon: CreditCard },
       { name: 'Orders', href: '/dashboard/admin/orders', icon: Package },
       { name: 'Quote Requests', href: '/dashboard/admin/quotes', icon: Inbox },
+      { name: 'Organisations', href: '/dashboard/admin/organizations', icon: Building2 },
     ] : []),
   ];
 

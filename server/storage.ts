@@ -115,6 +115,8 @@ export interface IStorage {
   getOrganizationBySlug(slug: string): Promise<Organization | undefined>;
   updateOrganization(id: number, updates: Partial<Organization>): Promise<Organization>;
   getUserOrganizations(userId: number): Promise<(Organization & { role: string })[]>;
+  listAllOrganizationsWithCounts(): Promise<(Organization & { ownerEmail: string | null; memberCount: number; cardCount: number; pendingInviteCount: number })[]>;
+  deleteOrganization(id: number): Promise<void>;
 
   // Organization Members
   addOrganizationMember(member: InsertOrganizationMember): Promise<OrganizationMember>;
@@ -762,6 +764,38 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(organizations, eq(organizationMembers.organizationId, organizations.id))
       .where(and(eq(organizationMembers.userId, userId), eq(organizationMembers.status, "active")));
     return rows;
+  }
+
+  async listAllOrganizationsWithCounts() {
+    const rows = await db
+      .select({
+        org: organizations,
+        ownerEmail: users.email,
+        memberCount: sql<number>`(select count(*)::int from organization_members m where m.organization_id = ${organizations.id})`,
+        cardCount: sql<number>`(select count(*)::int from organization_cards c where c.organization_id = ${organizations.id})`,
+        pendingInviteCount: sql<number>`(select count(*)::int from organization_invitations i where i.organization_id = ${organizations.id} and i.status = 'pending')`,
+      })
+      .from(organizations)
+      .leftJoin(users, eq(organizations.ownerUserId, users.id))
+      .orderBy(desc(organizations.createdAt));
+    return rows.map((r) => ({
+      ...r.org,
+      ownerEmail: r.ownerEmail ?? null,
+      memberCount: Number(r.memberCount),
+      cardCount: Number(r.cardCount),
+      pendingInviteCount: Number(r.pendingInviteCount),
+    }));
+  }
+
+  // Removes the organisation and its memberships, invitations and card links.
+  // The NFC cards themselves are kept and stay routed to whoever they were assigned to.
+  async deleteOrganization(id: number): Promise<void> {
+    await db.transaction(async (tx) => {
+      await tx.delete(organizationCards).where(eq(organizationCards.organizationId, id));
+      await tx.delete(organizationInvitations).where(eq(organizationInvitations.organizationId, id));
+      await tx.delete(organizationMembers).where(eq(organizationMembers.organizationId, id));
+      await tx.delete(organizations).where(eq(organizations.id, id));
+    });
   }
 
   async addOrganizationMember(member: InsertOrganizationMember): Promise<OrganizationMember> {

@@ -804,6 +804,24 @@ export async function registerRoutes(
     res.json({ message: "User deleted" });
   });
 
+  app.get("/api/admin/organizations", requireAdmin, async (_req, res) => {
+    res.json(await storage.listAllOrganizationsWithCounts());
+  });
+
+  app.delete("/api/admin/organizations/:id", requireAdmin, async (req, res) => {
+    const orgId = parseInt(req.params.id);
+    if (isNaN(orgId)) return res.status(400).json({ message: "Invalid organization ID" });
+    const org = await storage.getOrganization(orgId);
+    if (!org) return res.status(404).json({ message: "Organization not found" });
+    const confirmName = typeof req.body?.confirmName === "string" ? req.body.confirmName.trim() : "";
+    if (confirmName !== org.name.trim()) {
+      return res.status(400).json({ message: "Type the organization name exactly to confirm deletion" });
+    }
+    await storage.deleteOrganization(orgId);
+    console.log(`[ADMIN] Organization ${orgId} (${org.slug}) deleted by user ${(req as any).user?.id}`);
+    res.json({ message: "Organization deleted" });
+  });
+
   app.get("/api/admin/leads", requireAdmin, async (_req, res) => {
     const allLeads = await storage.listAllLeads();
     res.json(allLeads);

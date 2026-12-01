@@ -37,6 +37,7 @@ const AdminTestimonials = lazy(() => import("@/pages/dashboard/admin/testimonial
 const AdminCards = lazy(() => import("@/pages/dashboard/admin/cards"));
 const AdminOrders = lazy(() => import("@/pages/dashboard/admin/orders"));
 const AdminQuotes = lazy(() => import("@/pages/dashboard/admin/quotes"));
+const AdminOrganizations = lazy(() => import("@/pages/dashboard/admin/organizations"));
 const OrganizationDashboard = lazy(() => import("@/pages/dashboard/organization/index"));
 const OrganizationMembers = lazy(() => import("@/pages/dashboard/organization/members"));
 const OrganizationCards = lazy(() => import("@/pages/dashboard/organization/cards"));
@@ -193,6 +194,9 @@ function Router() {
         </Route>
         <Route path="/dashboard/admin/quotes">
           <ProtectedRoute component={AdminQuotes} adminOnly />
+        </Route>
+        <Route path="/dashboard/admin/organizations">
+          <ProtectedRoute component={AdminOrganizations} adminOnly />
         </Route>
 
         <Route component={NotFound} />
