@@ -133,6 +133,7 @@ export interface IStorage {
   assignCardToOrganization(entry: InsertOrganizationCard): Promise<OrganizationCard>;
   getOrganizationCards(orgId: number): Promise<(OrganizationCard & { cardCode: string; status: string; productTier: string })[]>;
   getOrganizationCardById(id: number): Promise<OrganizationCard | undefined>;
+  getOrganizationCardsByCardId(cardId: number): Promise<OrganizationCard[]>;
   updateOrganizationCard(id: number, updates: Partial<OrganizationCard>): Promise<OrganizationCard>;
   removeOrganizationCard(id: number): Promise<void>;
 
@@ -850,6 +851,10 @@ export class DatabaseStorage implements IStorage {
   async getOrganizationCardById(id: number): Promise<OrganizationCard | undefined> {
     const [row] = await db.select().from(organizationCards).where(eq(organizationCards.id, id));
     return row;
+  }
+
+  async getOrganizationCardsByCardId(cardId: number): Promise<OrganizationCard[]> {
+    return db.select().from(organizationCards).where(eq(organizationCards.cardId, cardId));
   }
 
   async updateOrganizationCard(id: number, updates: Partial<OrganizationCard>): Promise<OrganizationCard> {

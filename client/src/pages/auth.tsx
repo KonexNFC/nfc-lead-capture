@@ -4,7 +4,6 @@ import { useLocation } from "wouter";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertUserSchema } from "@shared/routes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +12,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { KonexLogo } from "@/components/konex/KonexLogo";
+
+const registerSchema = z.object({
+  email: z.string().email("Please enter a valid email"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
 
 const loginSchema = z.object({
   username: z.string().email("Please enter a valid email"),
@@ -148,12 +152,12 @@ function RegisterForm({ onSubmit, isLoading, onSuccess }: {
   isLoading: boolean,
   onSuccess: () => void 
 }) {
-  const form = useForm<z.infer<typeof insertUserSchema>>({
-    resolver: zodResolver(insertUserSchema),
+  const form = useForm<z.infer<typeof registerSchema>>({
+    resolver: zodResolver(registerSchema),
     defaultValues: { email: "", password: "" },
   });
 
-  const handleSubmit = (data: z.infer<typeof insertUserSchema>) => {
+  const handleSubmit = (data: z.infer<typeof registerSchema>) => {
     onSubmit(data, {
       onSuccess: () => onSuccess()
     });

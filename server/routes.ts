@@ -257,24 +257,6 @@ async function seedDatabase() {
       console.log("Demo organization seeded successfully!");
     }
   }
-
-  await ensureAdminAccount();
-}
-
-async function ensureAdminAccount() {
-  const adminEmails = ["info@konexnfc.com", "admin@konexnfc.com"];
-  const { db } = await import("./db");
-  const { users } = await import("@shared/schema");
-  const { eq } = await import("drizzle-orm");
-  const hashedPassword = await hashPassword("Milan2020");
-
-  for (const adminEmail of adminEmails) {
-    const adminUser = await storage.getUserByEmail(adminEmail);
-    if (adminUser) {
-      await db.update(users).set({ password: hashedPassword, isAdmin: true }).where(eq(users.id, adminUser.id));
-      console.log("Admin account ensured for", adminEmail);
-    }
-  }
 }
 
 const BOT_UA = /facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|Googlebot|bingbot|Applebot|iframely|embedly|Prerender/i;
@@ -371,7 +353,8 @@ export async function registerRoutes(
     .catch((err) => console.error("[STARTUP] Failed to ensure unknown_card_taps table:", err))
     .then(() => ensureQuoteRequestsTable())
     .catch((err) => console.error("[STARTUP] Failed to ensure quote_requests table:", err))
-    .then(() => seedDatabase())
+    // Demo data (with passwords in the source) is for development only.
+    .then(() => (process.env.NODE_ENV === "production" ? undefined : seedDatabase()))
     .catch(console.error);
 
   // === Profiles ===
@@ -1459,6 +1442,28 @@ export async function registerRoutes(
     };
   };
 
+  // Decide whether a card may be linked to an organisation. Organisation admins may
+  // only add cards already activated by one of their members; KONEX site admins may
+  // allocate any card that is not linked to another organisation.
+  const checkCardCanJoinOrg = async (
+    orgId: number,
+    card: { id: number; ownerId: number | null },
+    actor: { isAdmin?: boolean | null },
+  ): Promise<{ status: number; message: string } | null> => {
+    const links = await storage.getOrganizationCardsByCardId(card.id);
+    if (links.some(l => l.organizationId !== orgId)) {
+      return { status: 409, message: "This card already belongs to another organisation." };
+    }
+    if (actor.isAdmin) return null;
+    if (!card.ownerId || !(await storage.getOrganizationMember(orgId, card.ownerId))) {
+      return {
+        status: 403,
+        message: "You can only add cards that a member of this organisation has activated. Ask the card holder to activate it first, or contact KONEX support.",
+      };
+    }
+    return null;
+  };
+
   app.post("/api/organizations", requireAuth, requireAdmin, async (req, res) => {
     const schema = z.object({
       name: z.string().min(2).max(100),
@@ -1514,6 +1519,12 @@ export async function registerRoutes(
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (parsed.data.planType !== undefined && !req.user!.isAdmin) {
+      const current = await storage.getOrganization(orgId);
+      if (current?.planType !== parsed.data.planType) {
+        return res.status(403).json({ message: "Only KONEX can change an organisation's plan" });
+      }
+    }
     const updated = await storage.updateOrganization(orgId, parsed.data);
     res.json(updated);
   });
@@ -1532,7 +1543,7 @@ export async function registerRoutes(
 
     const invitation = await storage.createOrganizationInvitation({
       organizationId: orgId,
-      email: parsed.data.email,
+      email: parsed.data.email.trim().toLowerCase(),
       role: parsed.data.role,
       token,
       status: "pending",
@@ -1568,6 +1579,12 @@ export async function registerRoutes(
     if (new Date() > new Date(invitation.expiresAt)) {
       await storage.updateOrganizationInvitationStatus(invitation.id, "expired");
       return res.status(400).json({ message: "Invitation has expired" });
+    }
+
+    if (invitation.email.trim().toLowerCase() !== req.user!.email.trim().toLowerCase()) {
+      return res.status(403).json({
+        message: `This invitation was sent to ${invitation.email}. Log in with that email address to accept it.`,
+      });
     }
 
     const existingMember = await storage.getOrganizationMember(invitation.organizationId, req.user!.id);
@@ -1684,6 +1701,11 @@ export async function registerRoutes(
     }
     if (!card) return res.status(404).json({ message: "Card not found. Check the card code and try again." });
 
+    const blocked = await checkCardCanJoinOrg(orgId, card, req.user!);
+    if (blocked) return res.status(blocked.status).json({ message: blocked.message });
+    const alreadyLinked = (await storage.getOrganizationCardsByCardId(card.id)).some(l => l.organizationId === orgId);
+    if (alreadyLinked) return res.status(409).json({ message: "This card is already in your organisation." });
+
     if (parsed.data.assignedUserId) {
       const member = await storage.getOrganizationMember(orgId, parsed.data.assignedUserId);
       if (!member) return res.status(400).json({ message: "User is not a member of this organization" });
@@ -1704,6 +1726,10 @@ export async function registerRoutes(
     const schema = z.object({ assignedUserId: z.number().nullable() });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid input" });
+    const orgCard = await storage.getOrganizationCardById(orgCardId);
+    if (!orgCard || orgCard.organizationId !== orgId) {
+      return res.status(404).json({ message: "Organization card not found" });
+    }
     if (parsed.data.assignedUserId !== null) {
       const member = await storage.getOrganizationMember(orgId, parsed.data.assignedUserId);
       if (!member) return res.status(400).json({ message: "User is not a member of this organization" });
@@ -1714,7 +1740,12 @@ export async function registerRoutes(
 
   app.delete("/api/organizations/:id/cards/:orgCardId", requireAuth, requireOrgRole(["owner", "admin"]), async (req, res) => {
     const orgCardId = parseInt(req.params.orgCardId);
-    if (isNaN(orgCardId)) return res.status(400).json({ message: "Invalid ID" });
+    const orgId = parseInt(req.params.id);
+    if (isNaN(orgCardId) || isNaN(orgId)) return res.status(400).json({ message: "Invalid ID" });
+    const orgCard = await storage.getOrganizationCardById(orgCardId);
+    if (!orgCard || orgCard.organizationId !== orgId) {
+      return res.status(404).json({ message: "Organization card not found" });
+    }
     await storage.removeOrganizationCard(orgCardId);
     res.json({ message: "Card removed from organization" });
   });
@@ -1747,6 +1778,9 @@ export async function registerRoutes(
       card = await storage.getCardById(parsed.data.cardId);
     }
     if (!card) return res.status(404).json({ message: "Card not found" });
+
+    const blocked = await checkCardCanJoinOrg(parsed.data.orgId, card, req.user!);
+    if (blocked) return res.status(blocked.status).json({ message: blocked.message });
 
     const assignee = await storage.getOrganizationMember(parsed.data.orgId, parsed.data.assignedUserId);
     if (!assignee) return res.status(400).json({ message: "User is not a member of this organization" });

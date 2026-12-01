@@ -8,6 +8,7 @@ import { z } from "zod";
 import { storage } from "./storage";
 import { sendPasswordResetEmail } from "./email";
 import { type User as SelectUser } from "@shared/schema";
+import { isDemoAccountEmail } from "./demo-accounts";
 
 const scryptAsync = promisify(scrypt);
 
@@ -45,10 +46,13 @@ export function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
 
+  // Demo accounts have publicly known passwords, so they are blocked on the live site.
+  const isBlockedAccount = (user: SelectUser | undefined) => isProd && !!user && isDemoAccountEmail(user.email);
+
   passport.use(
     new LocalStrategy(async (username, password, done) => {
       const user = await storage.getUserByEmail(username.toLowerCase().trim());
-      if (!user || !(await comparePasswords(password, user.password))) {
+      if (!user || isBlockedAccount(user) || !(await comparePasswords(password, user.password))) {
         return done(null, false);
       } else {
         return done(null, user);
@@ -59,25 +63,36 @@ export function setupAuth(app: Express) {
   passport.serializeUser((user, done) => done(null, (user as SelectUser).id));
   passport.deserializeUser(async (id: number, done) => {
     const user = await storage.getUser(id);
+    if (!user || isBlockedAccount(user)) return done(null, false);
     done(null, user);
+  });
+
+  const registerSchema = z.object({
+    email: z.string().trim().toLowerCase().email("Please enter a valid email"),
+    password: z.string().min(8, "Password must be at least 8 characters").max(200),
   });
 
   app.post("/api/register", async (req, res, next) => {
     try {
-      const existingUser = await storage.getUserByEmail(req.body.email);
+      // Only email and password are accepted; any other fields (such as isAdmin) are ignored.
+      const parsed = registerSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).send(parsed.error.errors[0]?.message || "Invalid input");
+      }
+      const { email, password } = parsed.data;
+
+      const existingUser = await storage.getUserByEmail(email);
       if (existingUser) {
         return res.status(409).send("Email already in use");
       }
 
-      const hashedPassword = await hashPassword(req.body.password);
-      const user = await storage.createUser({
-        ...req.body,
-        password: hashedPassword,
-      });
+      const hashedPassword = await hashPassword(password);
+      const user = await storage.createUser({ email, password: hashedPassword });
 
       req.login(user, (err) => {
         if (err) return next(err);
-        res.status(201).json(user);
+        const { password: _, resetToken: _t, resetTokenExpiry: _e, ...safeUser } = user;
+        res.status(201).json(safeUser);
       });
     } catch (err) {
       next(err);

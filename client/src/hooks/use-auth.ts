@@ -62,7 +62,8 @@ export function useAuth() {
         if (res.status === 409) {
           throw new Error("Email already registered");
         }
-        throw new Error("Registration failed");
+        const message = res.status === 400 ? (await res.text()).trim() : "";
+        throw new Error(message || "Registration failed");
       }
       return api.auth.register.responses[201].parse(await res.json());
     },
