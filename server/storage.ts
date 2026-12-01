@@ -121,6 +121,7 @@ export interface IStorage {
   getOrganizationMember(orgId: number, userId: number): Promise<OrganizationMember | undefined>;
   getOrganizationMembers(orgId: number): Promise<(OrganizationMember & { email: string; name?: string })[]>;
   updateOrganizationMemberRole(id: number, role: string): Promise<OrganizationMember>;
+  transferOrganizationOwnership(orgId: number, newOwnerUserId: number): Promise<Organization>;
   removeOrganizationMember(id: number): Promise<void>;
 
   // Organization Invitations
@@ -794,6 +795,24 @@ export class DatabaseStorage implements IStorage {
       .where(eq(organizationMembers.organizationId, orgId))
       .orderBy(organizationMembers.createdAt);
     return rows;
+  }
+
+  // Makes an existing member the owner. Previous owners stay in the organisation as admins.
+  async transferOrganizationOwnership(orgId: number, newOwnerUserId: number): Promise<Organization> {
+    return await db.transaction(async (tx) => {
+      const now = new Date();
+      await tx.update(organizationMembers)
+        .set({ role: "admin", updatedAt: now })
+        .where(and(eq(organizationMembers.organizationId, orgId), eq(organizationMembers.role, "owner")));
+      await tx.update(organizationMembers)
+        .set({ role: "owner", updatedAt: now })
+        .where(and(eq(organizationMembers.organizationId, orgId), eq(organizationMembers.userId, newOwnerUserId)));
+      const [org] = await tx.update(organizations)
+        .set({ ownerUserId: newOwnerUserId, updatedAt: now })
+        .where(eq(organizations.id, orgId))
+        .returning();
+      return org;
+    });
   }
 
   async updateOrganizationMemberRole(id: number, role: string): Promise<OrganizationMember> {

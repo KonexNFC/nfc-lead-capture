@@ -13,8 +13,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, MoreVertical, UserPlus, Loader2, Mail, Copy, Send, XCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, errorMessage } from "@/lib/queryClient";
 import { useActiveOrg } from "@/hooks/use-active-org";
+import { useAuth } from "@/hooks/use-auth";
 
 interface OrgMember {
   id: number;
@@ -52,6 +53,9 @@ export default function OrganizationMembers() {
   const [inviteRole, setInviteRole] = useState("member");
 
   const { activeOrg: org } = useActiveOrg();
+  const { user } = useAuth();
+  const isSiteAdmin = !!user?.isAdmin;
+  const [ownerCandidate, setOwnerCandidate] = useState<OrgMember | null>(null);
 
   const { data: members, isLoading: membersLoading } = useQuery<OrgMember[]>({
     queryKey: ["/api/organizations", org?.id, "members"],
@@ -88,7 +92,7 @@ export default function OrganizationMembers() {
       toast({ title: "Invitation sent", description: "Invite link copied to clipboard." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -101,7 +105,7 @@ export default function OrganizationMembers() {
       toast({ title: "Role updated" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -114,7 +118,21 @@ export default function OrganizationMembers() {
       toast({ title: "Member removed" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
+    },
+  });
+
+  const transferOwnerMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      await apiRequest("POST", `/api/organizations/${org!.id}/transfer-ownership`, { userId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] });
+      setOwnerCandidate(null);
+      toast({ title: "Owner changed", description: "The previous owner is now an admin." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -127,7 +145,7 @@ export default function OrganizationMembers() {
       toast({ title: "Invitation cancelled" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -144,7 +162,7 @@ export default function OrganizationMembers() {
       toast({ title: "Email resent", description: "Invitation email has been resent." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -201,14 +219,14 @@ export default function OrganizationMembers() {
                     <Loader2 className="h-6 w-6 animate-spin mx-auto" />
                   </TableCell>
                 </TableRow>
-              ) : !members || members.filter(m => m.role !== "owner").length === 0 ? (
+              ) : !members || members.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                     No members yet. Invite your team to get started.
                   </TableCell>
                 </TableRow>
               ) : (
-                members.filter(m => m.role !== "owner").map((member) => (
+                members.map((member) => (
                   <TableRow key={member.id} data-testid={`row-member-${member.id}`}>
                     <TableCell className="font-medium">{member.name || "-"}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{member.email}</TableCell>
@@ -244,6 +262,11 @@ export default function OrganizationMembers() {
                               <DropdownMenuItem onClick={() => changeRoleMutation.mutate({ memberId: member.id, role: "member" })}>
                                 Make Member
                               </DropdownMenuItem>
+                              {isSiteAdmin && (
+                                <DropdownMenuItem onClick={() => setOwnerCandidate(member)} data-testid={`button-make-owner-${member.id}`}>
+                                  Make Owner
+                                </DropdownMenuItem>
+                              )}
                               <DropdownMenuItem
                                 className="text-red-500"
                                 onClick={() => removeMutation.mutate(member.id)}
@@ -381,6 +404,29 @@ export default function OrganizationMembers() {
             <Button onClick={() => inviteMutation.mutate({ email: inviteEmail, role: inviteRole })} disabled={inviteMutation.isPending} data-testid="button-submit-invite">
               {inviteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Send Invitation
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!ownerCandidate} onOpenChange={(open) => { if (!open) setOwnerCandidate(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Make {ownerCandidate?.name || ownerCandidate?.email} the owner?</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground py-2">
+            They will own {org.name}. The current owner stays in the organisation as an admin.
+            Their profile, cards and leads are not changed.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOwnerCandidate(null)}>Cancel</Button>
+            <Button
+              onClick={() => ownerCandidate && transferOwnerMutation.mutate(ownerCandidate.userId)}
+              disabled={transferOwnerMutation.isPending}
+              data-testid="button-confirm-make-owner"
+            >
+              {transferOwnerMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Make Owner
             </Button>
           </DialogFooter>
         </DialogContent>

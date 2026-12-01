@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Plus, Loader2, Trash2, CreditCard, UserCheck, RefreshCw, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, errorMessage } from "@/lib/queryClient";
 import { useActiveOrg } from "@/hooks/use-active-org";
 
 interface OrgCard {
@@ -100,7 +100,7 @@ export default function OrganizationCards() {
       toast({ title: "Card assigned", description: "Card has been added to the organization." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -118,10 +118,10 @@ export default function OrganizationCards() {
       queryClient.invalidateQueries({ queryKey: ["/api/organizations", org?.id, "analytics"] });
       setReassignCardId(null);
       setReassignMember("");
-      toast({ title: "Card reassigned" });
+      toast({ title: "Card reassigned", description: "Tapping the card now opens the assigned member's profile." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -135,7 +135,7 @@ export default function OrganizationCards() {
       toast({ title: "Card removed from organization" });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 

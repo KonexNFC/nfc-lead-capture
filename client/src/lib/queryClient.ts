@@ -7,6 +7,19 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+// Turns an apiRequest error ("409: {\"message\":\"...\"}") into the server's readable message.
+export function errorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  const body = raw.replace(/^\d{3}: /, "");
+  try {
+    const parsed = JSON.parse(body);
+    if (parsed && typeof parsed.message === "string") return parsed.message;
+  } catch {
+    // not JSON; fall through
+  }
+  return body;
+}
+
 export async function apiRequest(
   method: string,
   url: string,

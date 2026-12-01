@@ -1296,27 +1296,45 @@ export async function registerRoutes(
     const card = await storage.getCardById(cardId);
     if (!card) return res.status(404).json({ message: "Card not found" });
 
-    const assignSchema = z.object({ userId: z.number().nullable(), profileId: z.number().nullable().optional() });
+    const assignSchema = z.object({
+      userId: z.number().int().positive().nullable().optional(),
+      email: z.string().trim().toLowerCase().email().optional(),
+    });
     const parsed = assignSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: "Enter a user ID or email address" });
 
-    const previousOwnerId = card.ownerId;
-    const updated = await storage.updateCard(cardId, {
-      ownerId: parsed.data.userId,
-      profileId: parsed.data.profileId ?? null,
-      status: parsed.data.userId ? "active" : "unassigned",
-      activatedAt: parsed.data.userId ? new Date() : null,
-    });
+    let userId = parsed.data.userId ?? null;
+    if (parsed.data.email) {
+      const user = await storage.getUserByEmail(parsed.data.email);
+      if (!user) return res.status(404).json({ message: `No account found for ${parsed.data.email}` });
+      userId = user.id;
+    }
 
-    await storage.createAssignmentHistory({
-      cardId,
-      previousOwnerId,
-      newOwnerId: parsed.data.userId,
-      actionType: parsed.data.userId ? "reassigned" : "deactivated",
-      note: "Admin-initiated",
-    });
+    if (userId === null) {
+      const updated = await storage.updateCard(cardId, { ownerId: null, profileId: null, status: "unassigned", activatedAt: null });
+      for (const link of await storage.getOrganizationCardsByCardId(cardId)) {
+        await storage.updateOrganizationCard(link.id, { assignedUserId: null });
+      }
+      await storage.createAssignmentHistory({
+        cardId,
+        previousOwnerId: card.ownerId,
+        newOwnerId: null,
+        actionType: "deactivated",
+        note: "Admin-initiated",
+      });
+      return res.json(updated);
+    }
 
-    res.json(updated);
+    const routed = await routeCardToUser(card, userId, "Admin-initiated");
+    if (!routed.ok) return res.status(routed.status).json({ message: routed.message });
+
+    // Keep any organisation assignment in step with the card's new holder.
+    for (const link of await storage.getOrganizationCardsByCardId(cardId)) {
+      const isMember = !!(await storage.getOrganizationMember(link.organizationId, userId));
+      await storage.updateOrganizationCard(link.id, { assignedUserId: isMember ? userId : null });
+    }
+
+    res.json(routed.card);
   });
 
   app.patch("/api/admin/cards/:id/status", requireAdmin, async (req, res) => {
@@ -1442,6 +1460,46 @@ export async function registerRoutes(
     };
   };
 
+  // Point a card at a user's profile so a tap opens it. Used whenever a card is
+  // assigned to someone, so assignment in KONEX TEAMS changes where the card goes.
+  type CardRecord = NonNullable<Awaited<ReturnType<typeof storage.getCardById>>>;
+  const routeCardToUser = async (
+    card: CardRecord,
+    userId: number,
+    note: string,
+  ): Promise<{ ok: true; card: CardRecord } | { ok: false; status: number; message: string }> => {
+    if (card.status === "lost" || card.status === "archived") {
+      return { ok: false, status: 409, message: `This card is marked ${card.status}. Change its status in Card Inventory before assigning it.` };
+    }
+    const user = await storage.getUser(userId);
+    if (!user) return { ok: false, status: 404, message: "User not found" };
+    const profile = await storage.getProfile(userId);
+    if (!profile) {
+      return {
+        ok: false,
+        status: 409,
+        message: `${user.email} hasn't created a profile yet. Ask them to set up My Profile first, so the card has somewhere to go when tapped.`,
+      };
+    }
+    if (card.ownerId === userId && card.profileId === profile.id && card.status !== "unassigned") {
+      return { ok: true, card };
+    }
+    const updated = await storage.updateCard(card.id, {
+      ownerId: userId,
+      profileId: profile.id,
+      status: card.status === "unassigned" ? "active" : card.status,
+      activatedAt: card.activatedAt ?? new Date(),
+    });
+    await storage.createAssignmentHistory({
+      cardId: card.id,
+      previousOwnerId: card.ownerId,
+      newOwnerId: userId,
+      actionType: card.ownerId ? "reassigned" : "assigned",
+      note,
+    });
+    return { ok: true, card: updated };
+  };
+
   // Decide whether a card may be linked to an organisation. Organisation admins may
   // only add cards already activated by one of their members; KONEX site admins may
   // allocate any card that is not linked to another organisation.
@@ -1463,6 +1521,23 @@ export async function registerRoutes(
     }
     return null;
   };
+
+  
+  app.post("/api/organizations/:id/transfer-ownership", requireAuth, requireAdmin, async (req, res) => {
+    const orgId = parseInt(req.params.id);
+    if (isNaN(orgId)) return res.status(400).json({ message: "Invalid ID" });
+    const parsed = z.object({ userId: z.number().int().positive() }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Choose a member to make owner" });
+    const org = await storage.getOrganization(orgId);
+    if (!org) return res.status(404).json({ message: "Organization not found" });
+    const target = await storage.getOrganizationMember(orgId, parsed.data.userId);
+    if (!target) return res.status(400).json({ message: "Only an existing member can become the owner. Invite them first." });
+    if (org.ownerUserId === parsed.data.userId && target.role === "owner") {
+      return res.status(409).json({ message: "This member is already the owner" });
+    }
+    const updated = await storage.transferOrganizationOwnership(orgId, parsed.data.userId);
+    res.json(updated);
+  });
 
   app.post("/api/organizations", requireAuth, requireAdmin, async (req, res) => {
     const schema = z.object({
@@ -1709,6 +1784,8 @@ export async function registerRoutes(
     if (parsed.data.assignedUserId) {
       const member = await storage.getOrganizationMember(orgId, parsed.data.assignedUserId);
       if (!member) return res.status(400).json({ message: "User is not a member of this organization" });
+      const routed = await routeCardToUser(card, parsed.data.assignedUserId, `Assigned in organisation ${orgId}`);
+      if (!routed.ok) return res.status(routed.status).json({ message: routed.message });
     }
 
     const orgCard = await storage.assignCardToOrganization({
@@ -1733,6 +1810,10 @@ export async function registerRoutes(
     if (parsed.data.assignedUserId !== null) {
       const member = await storage.getOrganizationMember(orgId, parsed.data.assignedUserId);
       if (!member) return res.status(400).json({ message: "User is not a member of this organization" });
+      const card = await storage.getCardById(orgCard.cardId);
+      if (!card) return res.status(404).json({ message: "Card not found" });
+      const routed = await routeCardToUser(card, parsed.data.assignedUserId, `Assigned in organisation ${orgId}`);
+      if (!routed.ok) return res.status(routed.status).json({ message: routed.message });
     }
     const updated = await storage.updateOrganizationCard(orgCardId, { assignedUserId: parsed.data.assignedUserId });
     res.json(updated);
@@ -1785,6 +1866,9 @@ export async function registerRoutes(
     const assignee = await storage.getOrganizationMember(parsed.data.orgId, parsed.data.assignedUserId);
     if (!assignee) return res.status(400).json({ message: "User is not a member of this organization" });
 
+    const routed = await routeCardToUser(card, parsed.data.assignedUserId, `Assigned in organisation ${parsed.data.orgId}`);
+    if (!routed.ok) return res.status(routed.status).json({ message: routed.message });
+
     const orgCards = await storage.getOrganizationCards(parsed.data.orgId);
     const existingOrgCard = orgCards.find(oc => oc.cardId === card!.id);
 
@@ -1822,6 +1906,11 @@ export async function registerRoutes(
 
     const assignee = await storage.getOrganizationMember(parsed.data.orgId, parsed.data.assignedUserId);
     if (!assignee) return res.status(400).json({ message: "User is not a member of this organization" });
+
+    const card = await storage.getCardById(orgCard.cardId);
+    if (!card) return res.status(404).json({ message: "Card not found" });
+    const routed = await routeCardToUser(card, parsed.data.assignedUserId, `Reassigned in organisation ${parsed.data.orgId}`);
+    if (!routed.ok) return res.status(routed.status).json({ message: routed.message });
 
     const updated = await storage.updateOrganizationCard(parsed.data.orgCardId, { assignedUserId: parsed.data.assignedUserId });
     res.json({ message: "Card reassigned", orgCard: updated });

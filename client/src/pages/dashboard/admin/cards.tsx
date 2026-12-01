@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CreditCard, Plus, Download, Search, MoreVertical, ArrowLeft, Loader2, Copy, QrCode, Eye } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient as qc } from "@/lib/queryClient";
+import { apiRequest, queryClient as qc, errorMessage } from "@/lib/queryClient";
 import QRCode from "qrcode";
 
 interface CardItem {
@@ -120,13 +120,13 @@ export default function AdminCards() {
       toast({ title: "Status updated", description: "Card status has been changed." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
   const assignMutation = useMutation({
-    mutationFn: async ({ id, userId }: { id: number; userId: number }) => {
-      await apiRequest("PATCH", `/api/admin/cards/${id}/assign`, { userId });
+    mutationFn: async ({ id, target }: { id: number; target: { userId: number } | { email: string } }) => {
+      await apiRequest("PATCH", `/api/admin/cards/${id}/assign`, target);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/cards"] });
@@ -134,10 +134,10 @@ export default function AdminCards() {
       setAssignOpen(false);
       setAssignUserId("");
       setAssignCardId(null);
-      toast({ title: "Card assigned", description: "Card has been assigned to the user." });
+      toast({ title: "Card assigned", description: "Tapping the card now opens this user's profile." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -153,7 +153,7 @@ export default function AdminCards() {
       toast({ title: "Cards generated", description: `${data.count} cards have been created.` });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -174,7 +174,7 @@ export default function AdminCards() {
       toast({ title: "Cards registered", description: `${data.createdCount} card(s) registered as unassigned.${extra}` });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -187,7 +187,7 @@ export default function AdminCards() {
       toast({ title: "Dismissed", description: "Unknown card tap removed from the list." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: errorMessage(error), variant: "destructive" });
     },
   });
 
@@ -269,12 +269,21 @@ export default function AdminCards() {
   };
 
   const handleAssign = () => {
-    const uid = parseInt(assignUserId, 10);
-    if (isNaN(uid) || !assignCardId) {
-      toast({ title: "Invalid user ID", description: "Enter a valid user ID.", variant: "destructive" });
+    const value = assignUserId.trim();
+    if (!assignCardId || !value) {
+      toast({ title: "Missing user", description: "Enter the user's email address or ID.", variant: "destructive" });
       return;
     }
-    assignMutation.mutate({ id: assignCardId, userId: uid });
+    if (value.includes("@")) {
+      assignMutation.mutate({ id: assignCardId, target: { email: value } });
+      return;
+    }
+    const uid = parseInt(value, 10);
+    if (isNaN(uid) || String(uid) !== value) {
+      toast({ title: "Invalid user", description: "Enter a valid email address or user ID.", variant: "destructive" });
+      return;
+    }
+    assignMutation.mutate({ id: assignCardId, target: { userId: uid } });
   };
 
   const tierCodePreview = genTier === "basic" ? "B" : genTier === "premium" ? "P" : genTier === "elite" ? "E" : "C";
@@ -657,14 +666,16 @@ export default function AdminCards() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>User ID</Label>
+              <Label>User email or ID</Label>
               <Input
-                type="number"
                 value={assignUserId}
                 onChange={(e) => setAssignUserId(e.target.value)}
-                placeholder="Enter user ID"
+                placeholder="name@company.com"
                 data-testid="input-assign-user-id"
               />
+              <p className="text-xs text-muted-foreground">
+                The card will open this user's profile when tapped. They need to have created a profile first.
+              </p>
             </div>
           </div>
           <DialogFooter>

@@ -17,3 +17,9 @@ description: Live corporate client facts (VVIP FastTrack) and how to test org/te
 - Organisation admins can only attach cards already activated by one of their members. Only KONEX site admins can allocate unowned stock or change an organisation's plan. Invitations must be accepted by the invited email.
 - **Why:** these close a cross-tenant card takeover and public-credential access without changing production data.
 - **How to apply:** keep these rules when building ownership transfer or card-routing features.
+
+## Card assignment = routing (2026-12-01)
+- Assigning a card to someone, whether by an org admin or a site admin, also sets the card's owner and points it at that person's profile. The change is recorded in the assignment history. A person without a profile is refused with 409 rather than left with a card that goes nowhere.
+- Unassigning inside an organisation only clears the org assignment, so the card keeps working. A site-admin unassign resets the card fully.
+- Only site admins can transfer an organisation's ownership. The previous owner becomes an admin.
+- **Why:** the user wanted the VVIP founder as the real owner and wanted assignment to change where taps go.
