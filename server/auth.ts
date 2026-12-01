@@ -77,7 +77,7 @@ export function setupAuth(app: Express) {
       // Only email and password are accepted; any other fields (such as isAdmin) are ignored.
       const parsed = registerSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).send(parsed.error.errors[0]?.message || "Invalid input");
+        return res.status(400).send(parsed.error.issues[0]?.message || "Invalid input");
       }
       const { email, password } = parsed.data;
 
@@ -140,7 +140,7 @@ export function setupAuth(app: Express) {
     try {
       const parsed = forgotPasswordSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).send(parsed.error.errors[0]?.message || "Invalid input");
+        return res.status(400).send(parsed.error.issues[0]?.message || "Invalid input");
       }
       const { email } = parsed.data;
 
@@ -171,7 +171,7 @@ export function setupAuth(app: Express) {
     try {
       const parsed = resetPasswordSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).send(parsed.error.errors[0]?.message || "Invalid input");
+        return res.status(400).send(parsed.error.issues[0]?.message || "Invalid input");
       }
       const { token, password } = parsed.data;
 

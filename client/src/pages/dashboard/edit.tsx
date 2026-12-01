@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const profileFormSchema = insertProfileSchema.extend({
-  links: z.record(z.string()).optional(),
+  links: z.record(z.string(), z.string()).optional(),
   slug: z.string().min(3).regex(/^[a-z0-9-]+$/, "Slug must be lowercase alphanumeric and dashes only")
 });
 

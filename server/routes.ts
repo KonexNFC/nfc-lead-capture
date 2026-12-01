@@ -643,7 +643,7 @@ export async function registerRoutes(
 
     const parsed = quoteRequestInputSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ message: parsed.error.errors[0]?.message || "Please check the form and try again." });
+      return res.status(400).json({ message: parsed.error.issues[0]?.message || "Please check the form and try again." });
     }
     const input = parsed.data;
     try {
@@ -849,7 +849,7 @@ export async function registerRoutes(
   app.post("/api/change-password", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const parsed = changePasswordSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const user = await storage.getUser((req.user as any).id);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -870,7 +870,7 @@ export async function registerRoutes(
   app.patch("/api/change-email", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const parsed = changeEmailSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const user = await storage.getUser((req.user as any).id);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -892,7 +892,7 @@ export async function registerRoutes(
   app.delete("/api/account", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const parsed = deleteAccountSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const user = await storage.getUser((req.user as any).id);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -921,7 +921,7 @@ export async function registerRoutes(
   app.post("/api/testimonials", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const parsed = testimonialSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const existing = await storage.getTestimonialsByUser(req.user.id);
     if (existing.length > 0) {
@@ -1246,7 +1246,7 @@ export async function registerRoutes(
       nicknamePattern: z.string().optional(),
     });
     const parsed = batchSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const { quantity, productTier, startNumber, nicknamePattern } = parsed.data;
     const tierCode = productTier === "basic" ? "B" : productTier === "premium" ? "P" : productTier === "elite" ? "E" : "C";
@@ -1471,7 +1471,7 @@ export async function registerRoutes(
       planType: z.enum(["free", "pro", "business", "enterprise"]).optional(),
     });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const existing = await storage.getOrganizationBySlug(parsed.data.slug);
     if (existing) return res.status(409).json({ message: "Organization slug is already taken" });
@@ -1518,7 +1518,7 @@ export async function registerRoutes(
       defaultTheme: z.string().nullable().optional(),
     });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
     if (parsed.data.planType !== undefined && !req.user!.isAdmin) {
       const current = await storage.getOrganization(orgId);
       if (current?.planType !== parsed.data.planType) {
@@ -1536,7 +1536,7 @@ export async function registerRoutes(
       role: z.enum(["admin", "manager", "member"]),
     });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const token = crypto.randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -1691,7 +1691,7 @@ export async function registerRoutes(
       assignedUserId: z.number().nullable().optional(),
     }).refine(d => d.cardId || d.cardCode, { message: "Provide cardId or cardCode" });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     let card;
     if (parsed.data.cardCode) {
@@ -1764,7 +1764,7 @@ export async function registerRoutes(
       assignedUserId: z.number(),
     }).refine(d => d.cardId || d.cardCode, { message: "Provide cardId or cardCode" });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const member = await storage.getOrganizationMember(parsed.data.orgId, req.user!.id);
     if (!member || !["owner", "admin"].includes(member.role)) {
@@ -1808,7 +1808,7 @@ export async function registerRoutes(
       assignedUserId: z.number(),
     });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const member = await storage.getOrganizationMember(parsed.data.orgId, req.user!.id);
     if (!member || !["owner", "admin"].includes(member.role)) {
@@ -1833,7 +1833,7 @@ export async function registerRoutes(
       orgCardId: z.number(),
     });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const member = await storage.getOrganizationMember(parsed.data.orgId, req.user!.id);
     if (!member || !["owner", "admin"].includes(member.role)) {
@@ -1855,7 +1855,7 @@ export async function registerRoutes(
       orgCardId: z.number(),
     });
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+    if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
 
     const member = await storage.getOrganizationMember(parsed.data.orgId, req.user!.id);
     if (!member || !["owner", "admin"].includes(member.role)) {
@@ -2215,7 +2215,7 @@ export async function registerRoutes(
 
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid input" });
+      return res.status(400).json({ message: parsed.error.issues[0]?.message || "Invalid input" });
     }
 
     const { token, displayName, title, company, phone, email, website, bio, slug, password, shippingAddress } = parsed.data;

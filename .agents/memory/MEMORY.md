@@ -1,6 +1,6 @@
 - [DB & auth quirks](db-and-auth-quirks.md) — db:push hangs on rename prompt (use idempotent startup DDL for both dev & prod Neon); login API uses `username` field; public endpoints need req.ip rate limits + atomic caps.
 - [Post-merge safety](post-merge-safety.md) — keep merge setup dependency-only; database migrations require an explicit reviewed step.
-- [Dependency remediation](dependency-security.md) — avoid forcing styling migrations for unpatched advisories; preserve storage dependency compatibility.
+- [Dependency remediation](dependency-security.md) — no forced styling migrations; zod v4 uses error.issues; google-auth-library removed (Node 20).
 - [Marketing evidence](marketing-evidence.md) — public claims need evidence; confirmed product facts (pre-order, free delivery, real Elite perks) live here.
 - [PayPal hosted fields](paypal-fields.md) — SDK styling is restricted; verify layout separately from sandbox payment capture.
 - [Screenshot verification](screenshot-verification.md) — full-page captures hide scroll-reveal content and lazy images; use tall viewports instead.
