@@ -39,7 +39,7 @@ export default function NfcProductsPage() {
             <p className="kx-eyebrow">NFC for business</p>
             <h1 id="np-title">Tap-ready products,<br /><span className="kx-accent">made for your brand.</span></h1>
             <div className="kx-np-hero-row">
-              <p className="kx-lede">Menu tags, wristbands, stickers, review stands, key fobs and smart posters — each one opens the page you choose, with your logo and colours.</p>
+              <p className="kx-lede">Menu tags, wristbands, stickers, review stands, pet tags, wooden cards and more — each one opens the page you choose, with your logo and colours.</p>
               <div className="kx-np-hero-actions">
                 <a href="#quote" className="kx-btn kx-btn-gold" data-testid="button-np-hero-quote">Request a quote <ArrowRight aria-hidden="true" /></a>
                 <a href="#range" className="kx-link">View the range</a>

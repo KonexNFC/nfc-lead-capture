@@ -157,11 +157,11 @@ export default function LandingPage() {
               <div><p className="kx-eyebrow">More than cards</p><h2 id="kx-range-title" className="kx-display">NFC for every corner of your business.</h2></div>
               <div className="kx-range-actions">
                 <Link href="/nfc-products#quote" className="kx-btn kx-btn-gold" data-testid="button-range-quote">Request a quote <ArrowRight aria-hidden="true" /></Link>
-                <Link href="/nfc-products" className="kx-link" data-testid="link-range-products">Explore NFC products <ArrowRight aria-hidden="true" /></Link>
+                <Link href="/nfc-products" className="kx-link" data-testid="link-range-products">Explore all {NFC_PRODUCTS.length} NFC products <ArrowRight aria-hidden="true" /></Link>
               </div>
             </div>
             <ul className="kx-range-grid">
-              {NFC_PRODUCTS.map((p) => <li key={p.id} data-reveal>
+              {NFC_PRODUCTS.filter((p) => p.featured).map((p) => <li key={p.id} data-reveal>
                 <Link href={`/nfc-products#${p.id}`} className="kx-range-item" data-testid={`link-product-${p.id}`}>
                   <img src={p.image} alt={p.alt} loading="lazy" width={400} height={400} />
                   <h3>{p.name}</h3>

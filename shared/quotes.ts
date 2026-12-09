@@ -9,6 +9,14 @@ export const QUOTE_PRODUCTS = [
   { id: "review-stands", label: "Google review stands & plates" },
   { id: "key-fobs", label: "NFC key fobs" },
   { id: "poster-tags", label: "Smart poster & display tags" },
+  { id: "pet-tags", label: "NFC pet ID tags" },
+  { id: "phone-tags", label: "NFC phone tags" },
+  { id: "wooden-cards", label: "Wooden NFC cards" },
+  { id: "wooden-wristbands", label: "Wooden NFC wristbands" },
+  { id: "authentication-labels", label: "Tamper-proof authentication labels" },
+  { id: "hotel-key-cards", label: "Hotel key cards" },
+  { id: "rfid-blocking", label: "RFID blocking cards & sleeves" },
+  { id: "nfc-readers", label: "NFC readers" },
   { id: "custom", label: "Something custom" },
 ] as const;
 
