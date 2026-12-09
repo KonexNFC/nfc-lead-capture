@@ -9,15 +9,12 @@ export interface NfcProduct {
   alt: string;
   uses: string[];
   customisation: string[];
-  /** Shown in the homepage product grid. */
-  featured?: boolean;
 }
 
 /** Business NFC product range. Shown on the homepage and the /nfc-products catalogue. */
 export const NFC_PRODUCTS: NfcProduct[] = [
   {
     id: "menu-tags",
-    featured: true,
     name: "Table menu tags",
     short: "Tap the table, open the menu.",
     description: "Discreet tabletop tags that open your menu, ordering page or Wi-Fi details with a tap or scan.",
@@ -28,7 +25,6 @@ export const NFC_PRODUCTS: NfcProduct[] = [
   },
   {
     id: "wristbands",
-    featured: true,
     name: "Silicone NFC wristbands",
     short: "Entry, contacts and offers, on the wrist.",
     description: "Comfortable, water-resistant wristbands that link to tickets, schedules, profiles or sponsor offers.",
@@ -39,7 +35,6 @@ export const NFC_PRODUCTS: NfcProduct[] = [
   },
   {
     id: "stickers",
-    featured: true,
     name: "NFC stickers",
     short: "Turn any surface into a link.",
     description: "Thin adhesive tags for packaging, counters, windows and products — each one opens the page you choose.",
@@ -50,7 +45,6 @@ export const NFC_PRODUCTS: NfcProduct[] = [
   },
   {
     id: "review-stands",
-    featured: true,
     name: "Google review stands & plates",
     short: "More reviews, less asking.",
     description: "Countertop stands and wall plates that take customers straight to your Google review page.",
@@ -61,7 +55,6 @@ export const NFC_PRODUCTS: NfcProduct[] = [
   },
   {
     id: "key-fobs",
-    featured: true,
     name: "NFC key fobs",
     short: "Your link on every keyring.",
     description: "Durable fobs in leather or metal for profiles, property details, memberships or loyalty.",
@@ -72,7 +65,6 @@ export const NFC_PRODUCTS: NfcProduct[] = [
   },
   {
     id: "poster-tags",
-    featured: true,
     name: "Smart poster & display tags",
     short: "Print that people can tap.",
     description: "Tags built into posters, displays and signage so passers-by can open your page instantly.",
@@ -162,3 +154,8 @@ export const NFC_PRODUCTS: NfcProduct[] = [
     customisation: ["USB desktop", "Supplied with cable", "Bulk pricing"],
   },
 ];
+
+/** Products shown in the homepage grid, in this order. */
+export const HOMEPAGE_PRODUCT_IDS = ["menu-tags", "wristbands", "pet-tags", "review-stands", "key-fobs", "wooden-cards"] as const;
+
+export const HOMEPAGE_PRODUCTS: NfcProduct[] = HOMEPAGE_PRODUCT_IDS.map((id) => NFC_PRODUCTS.find((p) => p.id === id)!);

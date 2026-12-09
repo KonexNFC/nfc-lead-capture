@@ -5,7 +5,7 @@ import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import { HomepageTestimonials } from "@/components/homepage/HomepageTestimonials";
 import { AfterTheTapMockup } from "@/components/homepage/AfterTheTapMockup";
-import { NFC_PRODUCTS } from "@/components/site/nfc-products-data";
+import { HOMEPAGE_PRODUCTS, NFC_PRODUCTS } from "@/components/site/nfc-products-data";
 import { useReveal } from "@/hooks/use-reveal";
 import { HOMEPAGE_FAQS as faqs } from "@shared/faqs";
 import cardInHand from "@assets/IMG_7743_1771669634221.jpeg";
@@ -161,7 +161,7 @@ export default function LandingPage() {
               </div>
             </div>
             <ul className="kx-range-grid">
-              {NFC_PRODUCTS.filter((p) => p.featured).map((p) => <li key={p.id} data-reveal>
+              {HOMEPAGE_PRODUCTS.map((p) => <li key={p.id} data-reveal>
                 <Link href={`/nfc-products#${p.id}`} className="kx-range-item" data-testid={`link-product-${p.id}`}>
                   <img src={p.image} alt={p.alt} loading="lazy" width={400} height={400} />
                   <h3>{p.name}</h3>
