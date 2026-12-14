@@ -69,7 +69,7 @@ export default function LandingPage() {
           <div className="kx-shell kx-hero-grid">
             <div className="kx-hero-copy">
               <p className="kx-eyebrow">NFC business cards · lead capture</p>
-              <h1 id="kx-hero-title">Every tap,<br /><span className="kx-accent">a new person.</span></h1>
+              <h1 id="kx-hero-title">Every tap,<br /><span className="kx-accent">a new lead.</span></h1>
               <p className="kx-lede">A premium NFC card that shares your profile in one tap — and captures the details of everyone you meet, so no opportunity is lost.</p>
               <div className="kx-hero-actions">
                 <Link href="/konex-cards" className="kx-btn kx-btn-gold" data-testid="button-hero-get-card">Find your card <ArrowRight aria-hidden="true" /></Link>
