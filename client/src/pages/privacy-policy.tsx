@@ -1,9 +1,20 @@
 import { Link } from "wouter";
-import { Shield, Database, Share2, Lock, UserCheck, Cookie, RefreshCw, Mail } from "lucide-react";
+import { Shield, Database, Share2, Lock, UserCheck, Cookie, RefreshCw, Mail, PawPrint } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 
-const sections = [
+type PolicySection = {
+  id: string;
+  icon: typeof Shield;
+  iconColor: string;
+  title: string;
+  body: string;
+  items?: string[];
+  after?: string;
+  email?: boolean;
+};
+
+const sections: PolicySection[] = [
   {
     id: "information-we-collect",
     icon: Database,
@@ -13,8 +24,10 @@ const sections = [
     items: [
       "Personal details (name, email address, phone number)",
       "Profile content (links, social media handles, business information)",
+      "Details that visitors choose to send through a profile's contact form (name, contact details, message)",
       "Device and browser data (IP address, cookies, analytics)",
-      "Payment data (processed securely via Stripe — we do not store card details)",
+      "When a KONEX card or tag is tapped or scanned, the approximate town and country it was opened from, worked out from the internet connection",
+      "Payment data (processed securely by PayPal — we do not see or store your card details)",
     ],
   },
   {
@@ -26,56 +39,77 @@ const sections = [
     items: [
       "Deliver and manage your digital profile",
       "Enable NFC and QR sharing functionality",
+      "Pass on messages and contact details that visitors send to a profile owner",
       "Process payments and subscriptions",
       "Improve platform performance and user experience",
       "Communicate service updates and support responses",
     ],
   },
   {
+    id: "pet-tags",
+    icon: PawPrint,
+    iconColor: "#2dd4bf",
+    title: "3. Pet Tags & Finding a Lost Pet",
+    body: "This section applies if you use a KONEX pet tag, or if you find a pet wearing one.",
+    items: [
+      "Pet owners: we store the pet details you add, such as name, photo, breed, health notes and vet details. Only the details you choose are shown on your pet's public page. Your home address is hidden unless you choose to show it.",
+      "Lost mode: while you have marked your pet as lost, we email you when the tag is tapped or scanned, with the approximate town or area it was opened from. This is worked out from the finder's internet connection, so it is an estimate and can be miles out.",
+      "If you find a pet and tap the \"I found\" button, we collect the name, phone number and message you enter and send them to the pet's owner so they can contact you.",
+      "Your precise location is only collected if you tap \"Share my location\" and allow it on your phone. We record your location once, at that moment, and send it to the owner with a map link. We do not track you in the background or after you leave the page. Sharing your location is optional — you can contact the owner without it.",
+      "Found reports, including any location you shared, are kept in the owner's account so they can follow up. They are deleted when the owner deletes the pet's profile or their account, or sooner if you ask us.",
+      "We use finders' details with their consent, and in the owner's interest in getting their pet home. We do not use them for marketing and do not share them with anyone other than the pet's owner.",
+    ],
+    after: "If you shared your details or location as a finder and want them deleted, email",
+    email: true,
+  },
+  {
     id: "data-sharing",
     icon: Share2,
     iconColor: "#a78bfa",
-    title: "3. Data Sharing",
+    title: "4. Data Sharing",
     body: "We do not sell your data. We only share data with:",
     items: [
-      "Payment processors (e.g. Stripe)",
-      "Hosting and infrastructure providers",
+      "The profile owner, for details a visitor or pet finder chooses to send them",
+      "Payment processors (PayPal)",
+      "Hosting, email and infrastructure providers that run the service for us",
       "Legal authorities if required by law",
     ],
+  },
+  {
+    id: "data-storage-security",
+    icon: Lock,
+    iconColor: "#f87171",
+    title: "5. Data Storage & Security",
+    body: "Data is stored on secure servers with encryption protocols in place. We implement industry-standard security measures to protect your information. However, no system is 100% secure and we cannot guarantee absolute security of your data.",
   },
   {
     id: "your-rights",
     icon: UserCheck,
     iconColor: "#f59e0b",
-    title: "5. Your Rights (UK GDPR)",
+    title: "6. Your Rights (UK GDPR)",
     body: "Under UK GDPR, you have the right to:",
     items: [
       "Access your personal data",
       "Correct inaccurate data",
       "Request deletion of your data",
       "Object to processing",
+      "Withdraw your consent at any time, where we rely on it (for example, a location you shared as a pet finder)",
     ],
-    footer: "Requests can be sent to: privacy@konexnfc.com",
-  },
-];
-
-const prose = [
-  {
-    icon: Lock,
-    iconColor: "#f87171",
-    title: "4. Data Storage & Security",
-    body: "Data is stored on secure servers with encryption protocols in place. We implement industry-standard security measures to protect your information. However, no system is 100% secure and we cannot guarantee absolute security of your data.",
+    after: "Requests can be sent to:",
+    email: true,
   },
   {
+    id: "cookies",
     icon: Cookie,
     iconColor: "#fb923c",
-    title: "6. Cookies",
+    title: "7. Cookies",
     body: "We use cookies for analytics and performance tracking. You can disable cookies at any time via your browser settings, though this may affect some functionality of the platform.",
   },
   {
+    id: "updates",
     icon: RefreshCw,
     iconColor: "#60a5fa",
-    title: "7. Updates to This Policy",
+    title: "8. Updates to This Policy",
     body: "We may update this policy periodically to reflect changes in our practices or legal requirements. Continued use of the service after any update constitutes acceptance of the revised policy.",
   },
 ];
@@ -104,7 +138,7 @@ export default function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm leading-relaxed mb-1" style={{ color: "#9ca3af" }}>
-            Effective Date: April 2025
+            Effective Date: April 2025 · Last updated: 14 December 2026
           </p>
           <p className="text-sm leading-relaxed" style={{ color: "#9ca3af" }}>
             Company: Konex Digital Ltd (trading as KONEX NFC)
@@ -125,8 +159,8 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* Bullet sections */}
-        <div className="space-y-6 mb-6">
+        {/* Policy sections */}
+        <div className="space-y-6 mb-12">
           {sections.map((s) => {
             const Icon = s.icon;
             return (
@@ -145,59 +179,35 @@ export default function PrivacyPolicyPage() {
                   </div>
                   <h2 className="text-lg font-semibold">{s.title}</h2>
                 </div>
-                <p className="text-sm mb-3" style={{ color: "#9ca3af" }}>{s.body}</p>
-                <ul className="space-y-2">
-                  {s.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-sm" style={{ color: "#d1d5db" }}>
-                      <span
-                        className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{ background: s.iconColor }}
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                {s.footer && (
+                <p className={`text-sm leading-relaxed ${s.items ? "mb-3" : ""}`} style={{ color: "#9ca3af" }}>{s.body}</p>
+                {s.items && (
+                  <ul className="space-y-2">
+                    {s.items.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm" style={{ color: "#d1d5db" }}>
+                        <span
+                          className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ background: s.iconColor }}
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {s.after && (
                   <p className="text-sm mt-4" style={{ color: "#9ca3af" }}>
-                    {s.footer.replace("privacy@konexnfc.com", "")}
-                    <a
-                      href="mailto:privacy@konexnfc.com"
-                      className="underline"
-                      style={{ color: "#60a5fa" }}
-                      data-testid="link-privacy-email"
-                    >
-                      privacy@konexnfc.com
-                    </a>
+                    {s.after}{" "}
+                    {s.email && (
+                      <a
+                        href="mailto:privacy@konexnfc.com"
+                        className="underline"
+                        style={{ color: "#60a5fa" }}
+                        data-testid={`link-privacy-email-${s.id}`}
+                      >
+                        privacy@konexnfc.com
+                      </a>
+                    )}
                   </p>
                 )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Prose sections */}
-        <div className="space-y-6 mb-12">
-          {prose.map((s) => {
-            const Icon = s.icon;
-            return (
-              <div
-                key={s.title}
-                className="rounded-2xl p-6"
-                style={{ background: "#1E1E28", border: "1px solid rgba(255,255,255,0.07)" }}
-                data-testid={`section-${s.title.toLowerCase().replace(/[\s&]+/g, "-")}`}
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                    style={{ background: `${s.iconColor}18` }}
-                  >
-                    <Icon size={18} style={{ color: s.iconColor }} />
-                  </div>
-                  <h2 className="text-lg font-semibold">{s.title}</h2>
-                </div>
-                <p className="text-sm leading-relaxed" style={{ color: "#9ca3af" }}>
-                  {s.body}
-                </p>
               </div>
             );
           })}

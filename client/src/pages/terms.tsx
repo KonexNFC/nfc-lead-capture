@@ -61,7 +61,7 @@ const bulletSections = [
     title: "5. Payments",
     body: "The following payment terms apply to all purchases:",
     items: [
-      "Payments are processed securely via Stripe",
+      "Payments are processed securely via PayPal",
       "Prices are displayed clearly before purchase",
       "We reserve the right to update pricing at any time",
     ],
