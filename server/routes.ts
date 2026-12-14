@@ -6,6 +6,8 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import crypto from "crypto";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
+import { isCloudinaryEnabled } from "./cloudinary";
+import { registerCloudinaryUploadRoutes } from "./uploads-cloudinary";
 import {
   sendLeadNotificationEmail,
   sendOrganizationInviteEmail,
@@ -272,8 +274,13 @@ export async function registerRoutes(
   // Auth setup
   setupAuth(app);
 
-  // Register object storage routes
-  registerObjectStorageRoutes(app);
+  // Register upload routes: Cloudinary when CLOUDINARY_URL is set (self-hosted),
+  // otherwise Replit object storage (Replit workspace / Replit deployments).
+  if (isCloudinaryEnabled()) {
+    registerCloudinaryUploadRoutes(app);
+  } else {
+    registerObjectStorageRoutes(app);
+  }
 
   // ── Sitemap, generated from the shared list of public pages ──────────────
   app.get("/sitemap.xml", (_req, res) => {
