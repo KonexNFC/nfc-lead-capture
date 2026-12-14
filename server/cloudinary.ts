@@ -24,7 +24,13 @@ const PUBLIC_ID_PREFIX = "konex/uploads/";
 const DELIVERY_TYPES: CloudinaryResourceType[] = ["image", "video", "raw"];
 
 export function getCloudinaryConfig(): CloudinaryConfig | null {
-  const raw = process.env.CLOUDINARY_URL;
+  // Tolerate the common copy/paste variants: surrounding quotes/spaces and the
+  // console's "CLOUDINARY_URL=" prefix pasted into the value a second time.
+  const raw = (process.env.CLOUDINARY_URL ?? "")
+    .trim()
+    .replace(/^CLOUDINARY_URL\s*=\s*/i, "")
+    .replace(/^["']|["']$/g, "")
+    .trim();
   if (!raw) return null;
   try {
     const url = new URL(raw);
