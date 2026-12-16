@@ -1,35 +1,42 @@
-import { Mail, MessageCircle, MessageSquare, Phone, Globe, Building2, Bell, Check, Nfc } from "lucide-react";
+import { Mail, MessageCircle, MessageSquare, Phone, Building2, Bell, Nfc } from "lucide-react";
+import { MockSocials } from "./MockSocials";
 
 /**
  * Illustrative mockup of a KONEX profile (with lead form) and the leads dashboard.
  * Decorative only: example names, no real or invented statistics.
+ *
+ * Once in view it loops a tap demo: the phone starts on its lock screen, a KONEX
+ * card taps it and Alex's profile opens, the visitor taps "Exchange Contact",
+ * and their details arrive as a new lead.
  */
 export function AfterTheTapMockup() {
   return (
     <figure className="kx-mock">
       <div className="kx-mock-stage" aria-hidden="true">
         <div className="kx-mock-phone">
-          <div className="kx-tap-flash" />
           <div className="kx-mock-notch" />
-          <div className="kx-mock-cover" />
-          <img className="kx-mock-photo" src="/img/alex-rivera.webp" alt="" width={72} height={72} loading="lazy" />
-          <strong className="kx-mock-name">Alex Rivera</strong>
-          <span className="kx-mock-role">Managing Partner</span>
-          <span className="kx-mock-company"><Building2 />Rivera &amp; Co. Property · London</span>
-          <div className="kx-mock-actions">
-            <span><i className="kx-mock-call"><Phone /></i>Call</span>
-            <span><i className="kx-mock-text"><MessageSquare /></i>Text</span>
-            <span><i className="kx-mock-wa"><MessageCircle /></i>WhatsApp</span>
-            <span><i className="kx-mock-mail"><Mail /></i>Email</span>
+          <div className="kx-tap-lock">
+            <span className="kx-tap-lock-time">9:41</span>
+            <span className="kx-tap-lock-hint"><Nfc />Ready to tap</span>
           </div>
-          <ul className="kx-mock-contact">
-            <li><Phone />+44 7700 900 418</li>
-            <li><Mail />alex@riveraandco.co.uk</li>
-            <li><Globe />riveraandco.co.uk</li>
-          </ul>
-          <div className="kx-mock-buttons">
-            <span className="kx-mock-save">Save Contact</span>
-            <span className="kx-mock-submit">Exchange Contact</span>
+          <div className="kx-tap-flash" />
+          <div className="kx-mock-profile">
+            <div className="kx-mock-cover" />
+            <img className="kx-mock-photo" src="/img/alex-rivera.webp" alt="" width={72} height={72} loading="lazy" />
+            <strong className="kx-mock-name">Alex Rivera</strong>
+            <span className="kx-mock-role">Managing Partner</span>
+            <span className="kx-mock-company"><Building2 />Rivera &amp; Co. Property · London</span>
+            <div className="kx-mock-actions">
+              <span><i className="kx-mock-call"><Phone /></i>Call</span>
+              <span><i className="kx-mock-text"><MessageSquare /></i>Text</span>
+              <span><i className="kx-mock-wa"><MessageCircle /></i>WhatsApp</span>
+              <span><i className="kx-mock-mail"><Mail /></i>Email</span>
+            </div>
+            <MockSocials items={["linkedin", "instagram", "x", "website"]} className="kx-mock-socials" />
+            <div className="kx-mock-buttons">
+              <span className="kx-mock-save">Save Contact</span>
+              <span className="kx-mock-submit">Exchange Contact</span>
+            </div>
           </div>
         </div>
 
@@ -51,11 +58,9 @@ export function AfterTheTapMockup() {
 
         <div className="kx-mock-toast"><Bell /><div><b>New lead</b><small>Priya Shah shared her details</small></div></div>
 
-        {/* Tap demo (animated on loop once in view): card taps the phone, then the contact is saved and the lead arrives. */}
         <span className="kx-tap-ring" />
         <span className="kx-tap-ring kx-tap-ring-2" />
         <div className="kx-tap-card"><span className="kx-tap-card-logo">KONEX</span><Nfc /></div>
-        <div className="kx-tap-saved"><Check /><b>Contact saved</b></div>
       </div>
       <figcaption>Illustration of a KONEX profile and lead dashboard.</figcaption>
     </figure>

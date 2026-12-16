@@ -53,10 +53,6 @@
 .kx-mock-text { background: #2f7cf6; box-shadow: 0 6px 14px rgba(47,124,246,.3); }
 .kx-mock-wa { background: #25d366; box-shadow: 0 6px 14px rgba(37,211,102,.3); }
 .kx-mock-mail { background: #f0a030; box-shadow: 0 6px 14px rgba(240,160,48,.3); }
-.kx-mock-contact { list-style: none; width: 100%; margin: 14px 0 0; padding: 4px 12px; border-radius: 14px; background: #141518; border: 1px solid rgba(255,255,255,.08); text-align: left; }
-.kx-mock-contact li { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 11px; color: var(--d-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kx-mock-contact li + li { border-top: 1px solid rgba(255,255,255,.06); }
-.kx-mock-contact svg { flex: none; width: 12px !important; height: 12px !important; color: var(--d-gold); }
 .kx-mock-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; margin-top: 12px; }
 .kx-mock-save, .kx-mock-submit { text-align: center; font-size: 10px; font-weight: 600; padding: 9px 2px; border-radius: 999px; white-space: nowrap; letter-spacing: -.01em; }
 .kx-mock-save { border: 1px solid rgba(255,255,255,.18); color: var(--d-text); }
@@ -80,23 +76,38 @@
 .kx-mock-toast b { display: block; font-size: 12.5px; }
 .kx-mock-toast small { display: block; font-size: 11px; color: #5d564a; }
 
-/* Tap demo on the mockup. Static by default (card, ring, flash and "saved" chip hidden);
-   it loops once the section has scrolled into view (.is-visible from useReveal). */
-.kx-tap-card, .kx-tap-ring, .kx-tap-flash, .kx-tap-saved { position: absolute; pointer-events: none; opacity: 0; }
+/* Profile content inside the mockup phone (wrapped so the tap demo can open it). */
+.kx-mock-profile { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+/* Social link tiles, matching how real KONEX profiles show them. */
+.kx-socials { list-style: none; display: grid; gap: 6px; width: 100%; margin: 14px 0 0; padding: 0; }
+.kx-socials li { display: grid; justify-items: center; gap: 5px; min-width: 0; }
+.kx-socials i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.kx-socials svg { width: 16px !important; height: 16px !important; }
+.kx-socials span { font-size: 9px; font-weight: 600; letter-spacing: .02em; opacity: .75; white-space: nowrap; }
+
+/* Tap demo. Static by default: the profile shows and the card, ring, flash and lock screen are hidden.
+   Once the section scrolls into view (.is-visible from useReveal) it loops every 9s:
+   lock screen → card taps → profile opens → visitor taps Exchange Contact → new lead arrives. */
+.kx-tap-card, .kx-tap-ring, .kx-tap-flash, .kx-tap-lock { position: absolute; pointer-events: none; opacity: 0; }
 .kx-tap-card { z-index: 4; left: 176px; top: 196px; width: 150px; aspect-ratio: 1.586; padding: 12px 14px; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #1d1e22 0%, #0b0b0d 60%, #24201a 100%); border: 1px solid rgba(214,181,126,.45); box-shadow: 0 22px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08); }
 .kx-tap-card-logo { font-family: "Satoshi", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .22em; color: var(--d-gold); }
 .kx-tap-card svg { align-self: flex-end; width: 18px !important; height: 18px !important; color: rgba(214,181,126,.8); }
 .kx-tap-ring { z-index: 3; left: 196px; top: 236px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--d-gold); }
-.kx-tap-flash { z-index: 1; inset: 0; background: radial-gradient(70% 45% at 85% 45%, rgba(214,181,126,.45), transparent 70%); }
-.kx-tap-saved { z-index: 4; left: 52px; top: 132px; display: flex; align-items: center; gap: 7px; padding: 8px 13px 8px 9px; border-radius: 999px; background: #f1ece2; color: #17130b; font-size: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.45); }
-.kx-tap-saved svg { width: 16px !important; height: 16px !important; padding: 2px; border-radius: 50%; background: #2f9e5a; color: #fff; }
+.kx-tap-flash { z-index: 3; inset: 0; background: radial-gradient(70% 45% at 85% 45%, rgba(214,181,126,.45), transparent 70%); }
+.kx-tap-lock { z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 64px; gap: 14px; background: radial-gradient(120% 70% at 50% 0%, #2a2418, #0a0a0b 70%); }
+.kx-tap-lock-time { font-family: "Satoshi", sans-serif; font-size: 52px; font-weight: 600; letter-spacing: -.03em; color: #f1ece2; line-height: 1; }
+.kx-tap-lock-hint { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(214,181,126,.35); color: var(--d-gold); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+.kx-tap-lock-hint svg { width: 14px !important; height: 14px !important; }
 
 .kx-after-visual.is-visible .kx-tap-card { animation: kx-tap-card 9s cubic-bezier(.3,.7,.25,1) .4s infinite both; }
 .kx-after-visual.is-visible .kx-tap-ring { animation: kx-tap-ring 9s ease-out .4s infinite both; }
 .kx-after-visual.is-visible .kx-tap-ring-2 { animation-delay: .7s; }
 .kx-after-visual.is-visible .kx-tap-flash { animation: kx-tap-flash 9s ease .4s infinite both; }
-.kx-after-visual.is-visible .kx-tap-saved { animation: kx-tap-pop-early 9s ease .4s infinite both; }
-.kx-after-visual.is-visible .kx-mock-toast { animation: kx-tap-pop-late 9s ease .4s infinite both; }
+.kx-after-visual.is-visible .kx-tap-lock { animation: kx-tap-lock 9s ease .4s infinite both; }
+.kx-after-visual.is-visible .kx-mock-profile { animation: kx-tap-profile 9s cubic-bezier(.2,.8,.2,1) .4s infinite both; }
+.kx-after-visual.is-visible .kx-mock-submit { animation: kx-tap-press 9s ease .4s infinite both; }
+.kx-after-visual.is-visible .kx-mock-toast { animation: kx-tap-toast 9s ease .4s infinite both; }
 .kx-after-visual.is-visible .kx-mock-leads li:first-child { animation: kx-tap-lead 9s ease .4s infinite both; }
 
 @keyframes kx-tap-card {
@@ -105,8 +116,8 @@
   17% { transform: translate(0, 0) rotate(-14deg); }
   20% { transform: translate(-3px, 2px) rotate(-14deg) scale(.97); }
   24% { transform: translate(0, 0) rotate(-14deg); }
-  33% { opacity: 1; transform: translate(0, 0) rotate(-14deg); }
-  43%, 100% { opacity: 0; transform: translate(130px, 90px) rotate(-2deg); }
+  30% { opacity: 1; transform: translate(0, 0) rotate(-14deg); }
+  40%, 100% { opacity: 0; transform: translate(130px, 90px) rotate(-2deg); }
 }
 @keyframes kx-tap-ring {
   0%, 18% { opacity: 0; transform: scale(1); }
@@ -116,26 +127,37 @@
 @keyframes kx-tap-flash {
   0%, 18% { opacity: 0; }
   22% { opacity: 1; }
-  36%, 100% { opacity: 0; }
+  34%, 100% { opacity: 0; }
 }
-@keyframes kx-tap-pop-early {
-  0%, 26% { opacity: 0; scale: .85; }
-  30% { opacity: 1; scale: 1.04; }
-  32%, 68% { opacity: 1; scale: 1; }
-  74%, 100% { opacity: 0; scale: .9; }
+@keyframes kx-tap-lock {
+  0%, 20% { opacity: 1; }
+  26%, 92% { opacity: 0; }
+  97%, 100% { opacity: 1; }
 }
-@keyframes kx-tap-pop-late {
-  0%, 42% { opacity: 0; scale: .85; }
-  46% { opacity: 1; scale: 1.04; }
-  48%, 88% { opacity: 1; scale: 1; }
+@keyframes kx-tap-profile {
+  0%, 21% { opacity: 0; translate: 0 48px; scale: .96; }
+  29% { opacity: 1; translate: 0 0; scale: 1; }
+  90% { opacity: 1; translate: 0 0; scale: 1; }
+  96%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+}
+@keyframes kx-tap-press {
+  0%, 46% { scale: 1; box-shadow: 0 0 0 0 rgba(214,181,126,0); }
+  49% { scale: .92; box-shadow: 0 0 0 6px rgba(214,181,126,.35); }
+  53% { scale: 1; box-shadow: 0 0 0 12px rgba(214,181,126,0); }
+  100% { scale: 1; box-shadow: 0 0 0 0 rgba(214,181,126,0); }
+}
+@keyframes kx-tap-toast {
+  0%, 54% { opacity: 0; scale: .85; }
+  58% { opacity: 1; scale: 1.04; }
+  60%, 88% { opacity: 1; scale: 1; }
   94%, 100% { opacity: 0; scale: .9; }
 }
 @keyframes kx-tap-lead {
-  0%, 36% { opacity: 0; translate: 0 -10px; background: transparent; }
-  41% { opacity: 1; translate: 0 0; background: rgba(214,181,126,.14); }
-  70% { background: rgba(214,181,126,.14); }
-  80%, 92% { opacity: 1; translate: 0 0; background: transparent; }
-  98%, 100% { opacity: 0; translate: 0 0; }
+  0%, 53% { opacity: 0; translate: 0 -10px; background: transparent; }
+  58% { opacity: 1; translate: 0 0; background: rgba(214,181,126,.14); }
+  78% { background: rgba(214,181,126,.14); }
+  86%, 92% { opacity: 1; translate: 0 0; background: transparent; }
+  97%, 100% { opacity: 0; translate: 0 0; }
 }
 
 /* Profile showcase: three floating phones whose screens scroll by themselves */
@@ -295,7 +317,6 @@
   .kx-mock-toast { right: 50%; transform: translateX(50%); bottom: 28px; white-space: nowrap; }
   .kx-tap-card { left: calc(50% + 30px); top: 188px; width: 132px; }
   .kx-tap-ring { left: calc(50% + 46px); top: 226px; }
-  .kx-tap-saved { left: calc(50% - 92px); top: 124px; }
   .kx-show-stage { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -28px; padding: 40px 28px 24px; scrollbar-width: none; }
   .kx-show-stage::-webkit-scrollbar { display: none; }
   .kx-show-item { scroll-snap-align: center; }
