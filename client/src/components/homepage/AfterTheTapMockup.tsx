@@ -1,4 +1,4 @@
-import { Mail, MessageCircle, MessageSquare, Phone, Globe, Building2, Bell } from "lucide-react";
+import { Mail, MessageCircle, MessageSquare, Phone, Globe, Building2, Bell, Check, Nfc } from "lucide-react";
 
 /**
  * Illustrative mockup of a KONEX profile (with lead form) and the leads dashboard.
@@ -9,6 +9,7 @@ export function AfterTheTapMockup() {
     <figure className="kx-mock">
       <div className="kx-mock-stage" aria-hidden="true">
         <div className="kx-mock-phone">
+          <div className="kx-tap-flash" />
           <div className="kx-mock-notch" />
           <div className="kx-mock-cover" />
           <img className="kx-mock-photo" src="/img/alex-rivera.webp" alt="" width={72} height={72} loading="lazy" />
@@ -49,6 +50,12 @@ export function AfterTheTapMockup() {
         </div>
 
         <div className="kx-mock-toast"><Bell /><div><b>New lead</b><small>Priya Shah shared her details</small></div></div>
+
+        {/* Tap demo (animated on loop once in view): card taps the phone, then the contact is saved and the lead arrives. */}
+        <span className="kx-tap-ring" />
+        <span className="kx-tap-ring kx-tap-ring-2" />
+        <div className="kx-tap-card"><span className="kx-tap-card-logo">KONEX</span><Nfc /></div>
+        <div className="kx-tap-saved"><Check /><b>Contact saved</b></div>
       </div>
       <figcaption>Illustration of a KONEX profile and lead dashboard.</figcaption>
     </figure>

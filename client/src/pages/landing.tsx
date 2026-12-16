@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { Link } from "wouter";
 import { ArrowRight, Check, Plus } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import { HomepageTestimonials } from "@/components/homepage/HomepageTestimonials";
 import { AfterTheTapMockup } from "@/components/homepage/AfterTheTapMockup";
+import { ProfileShowcase } from "@/components/homepage/ProfileShowcase";
 import { HOMEPAGE_PRODUCTS, NFC_PRODUCTS } from "@/components/site/nfc-products-data";
 import { useReveal } from "@/hooks/use-reveal";
 import { HOMEPAGE_FAQS as faqs } from "@shared/faqs";
@@ -36,6 +37,8 @@ const useCases = [
   { title: "Retail & marketing", problem: "Posters and packaging can't be clicked.", solution: "NFC stickers and smart posters turn print into a link." },
 ];
 
+const audiences = ["Sales teams", "Estate agents", "Founders", "Freelancers", "Restaurants", "Cafés", "Consultants", "Recruiters", "Events", "Venues", "Retail", "Marketing teams"];
+
 const cards = [
   { name: "Basic", price: "£19.99", note: "Free delivery", image: "/img/card-basic.webp", description: "Matte black. Clean and professional.", href: "/konex-cards/basic" },
   { name: "Premium", price: "£49.99", note: "Pre-order · ships in 4–6 weeks", image: "/img/card-premium.webp", description: "Brushed metal in Silver, Black or Copper.", href: "/konex-cards/premium" },
@@ -49,6 +52,18 @@ const teamPoints = [
   { title: "Reassign when people leave", body: "Move a card to a new starter in seconds." },
 ];
 
+/** Headline words that rise in one after another (motion is off for reduced-motion visitors). */
+function RiseWords({ words, start }: { words: string[]; start: number }) {
+  return (
+    <>
+      {words.map((word, i) => (
+        <span key={word} className="kx-rise" style={{ "--d": `${(start + i) * 90}ms` } as CSSProperties}>
+          {word}{i < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export default function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -69,7 +84,12 @@ export default function LandingPage() {
           <div className="kx-shell kx-hero-grid">
             <div className="kx-hero-copy">
               <p className="kx-eyebrow">NFC business cards · lead capture</p>
-              <h1 id="kx-hero-title">Every tap,<br /><span className="kx-accent">a new lead.</span></h1>
+              <h1 id="kx-hero-title" aria-label="Every tap, a new lead.">
+                <span aria-hidden="true">
+                  <RiseWords words={["Every", "tap,"]} start={0} /><br />
+                  <span className="kx-accent"><RiseWords words={["a", "new", "lead."]} start={2} /></span>
+                </span>
+              </h1>
               <p className="kx-lede">A premium NFC card that shares your profile in one tap — and captures the details of everyone you meet, so no opportunity is lost.</p>
               <div className="kx-hero-actions">
                 <Link href="/konex-cards" className="kx-btn kx-btn-gold" data-testid="button-hero-get-card">Find your card <ArrowRight aria-hidden="true" /></Link>
@@ -114,6 +134,13 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <div className="kx-marquee" role="region" aria-label="Who KONEX is for">
+          <div className="kx-marquee-track">
+            <ul>{audiences.map((a) => <li key={a}>{a}</li>)}</ul>
+            <ul aria-hidden="true">{audiences.map((a) => <li key={a}>{a}</li>)}</ul>
+          </div>
+        </div>
+
         <section id="use-cases" className="kx-section kx-uses kx-rule" aria-labelledby="kx-uses-title">
           <div className="kx-shell">
             <div className="kx-heading-row" data-reveal>
@@ -127,6 +154,21 @@ export default function LandingPage() {
                 <p className="kx-uses-solution">{u.solution}</p>
               </li>)}
             </ul>
+          </div>
+        </section>
+
+        <section id="profiles" className="kx-section kx-showcase kx-rule" aria-labelledby="kx-showcase-title">
+          <div className="kx-shell">
+            <div className="kx-heading-row" data-reveal>
+              <div><p className="kx-eyebrow">Your profile</p><h2 id="kx-showcase-title" className="kx-display">A profile that looks like you.</h2></div>
+              <div>
+                <p className="kx-lede">Pick a theme, then set your colours, fonts and buttons. Add links, a menu, a booking page, reviews or a video, and preview every change before you publish.</p>
+                <div className="kx-showcase-actions">
+                  <Link href="/auth?tab=register" className="kx-btn kx-btn-gold" data-testid="button-showcase-start-free">Create your free profile <ArrowRight aria-hidden="true" /></Link>
+                </div>
+              </div>
+            </div>
+            <ProfileShowcase />
           </div>
         </section>
 
