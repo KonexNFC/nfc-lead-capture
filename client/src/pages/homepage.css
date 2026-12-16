@@ -36,11 +36,31 @@
 /* Mockup: profile phone + leads dashboard (decorative) */
 .kx-mock { margin: 0; }
 .kx-mock figcaption { margin-top: 18px; font-size: 13px; color: var(--d-muted); }
-.kx-mock-stage { position: relative; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 18px; align-items: start; padding: 36px 28px 96px; border-radius: 22px; border: 1px solid var(--d-line); background: radial-gradient(120% 90% at 0% 0%, rgba(214, 181, 126, .08), transparent 55%), var(--d-surface); overflow: hidden; }
+.kx-mock-stage { position: relative; display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 18px; align-items: start; padding: 36px 28px 96px; border-radius: 22px; border: 1px solid var(--d-line); background: radial-gradient(120% 90% at 0% 0%, rgba(214, 181, 126, .08), transparent 55%), var(--d-surface); overflow: hidden; }
 .kx-mock-stage svg { width: 15px; height: 15px; }
-.kx-mock-phone { position: relative; z-index: 2; width: 236px; padding: 0 16px 18px; border-radius: 34px; background: #0a0a0b; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 60px rgba(0,0,0,.5); display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
-.kx-mock-notch { position: absolute; z-index: 2; top: 10px; width: 70px; height: 6px; border-radius: 6px; background: rgba(0,0,0,.55); }
-.kx-mock-cover { align-self: stretch; height: 74px; margin: 0 -16px; background: linear-gradient(135deg, #2a2418 0%, #6b5532 55%, #d6b57e 100%); }
+/* iPhone: titanium frame → black bezel → screen. Screen layers: Safari (profile), lock screen,
+   NFC banner, status icons, Dynamic Island, tap flash, home indicator. */
+.kx-mock-phone { position: relative; z-index: 2; width: 264px; height: 540px; padding: 3px; border-radius: 50px; text-align: center;
+  background: linear-gradient(145deg, #8d8a85 0%, #3d3b38 18%, #6f6c67 50%, #2c2b29 82%, #8a8781 100%);
+  box-shadow: 0 40px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.6), inset 0 0 1px rgba(255,255,255,.5); }
+.kx-iph-btn { position: absolute; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #4a4845, #8d8a85); }
+.kx-iph-action { left: -2px; top: 96px; height: 24px; }
+.kx-iph-vol-up { left: -2px; top: 138px; height: 46px; }
+.kx-iph-vol-down { left: -2px; top: 194px; height: 46px; }
+.kx-iph-power { right: -2px; top: 156px; height: 74px; background: linear-gradient(270deg, #4a4845, #8d8a85); }
+.kx-iph-screen { position: relative; height: 100%; border: 8px solid #000; border-radius: 47px; overflow: hidden; background: #0a0a0b; }
+.kx-iph-island { position: absolute; z-index: 8; top: 10px; left: 50%; translate: -50% 0; width: 84px; height: 25px; border-radius: 20px; background: #000; }
+.kx-iph-icons { position: absolute; z-index: 7; top: 16px; right: 20px; display: flex; align-items: center; gap: 5px; color: #fff; }
+.kx-iph-icons svg { height: 11px !important; width: auto !important; fill: currentColor; }
+.kx-iph-home { position: absolute; z-index: 8; bottom: 7px; left: 50%; translate: -50% 0; width: 96px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.85); }
+.kx-iph-safari { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: 44px; background: #0a0a0b; }
+.kx-iph-time { position: absolute; top: 13px; left: 30px; font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; font-size: 14px; font-weight: 600; color: #fff; letter-spacing: -.01em; }
+.kx-iph-urlbar { display: flex; align-items: center; justify-content: space-between; height: 36px; margin: 6px 10px 26px; padding: 0 12px; border-radius: 12px; background: rgba(118,118,128,.3); color: #fff; font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; }
+.kx-iph-urlbar > svg { width: 13px !important; height: 13px !important; opacity: .8; }
+.kx-iph-aa { font-size: 12px; font-weight: 600; letter-spacing: -.02em; }
+.kx-iph-url { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; }
+.kx-iph-url svg { width: 10px !important; height: 10px !important; opacity: .7; }
+.kx-mock-cover { align-self: stretch; height: 74px; margin: 0 -14px; background: linear-gradient(135deg, #2a2418 0%, #6b5532 55%, #d6b57e 100%); }
 .kx-mock-photo { width: 72px; height: 72px; margin-top: -36px; border-radius: 50%; object-fit: cover; border: 3px solid #0a0a0b; box-shadow: 0 0 0 1.5px rgba(214,181,126,.8); background: #1a1b1e; }
 .kx-mock-name { margin-top: 10px; font-family: "Satoshi", sans-serif; font-size: 17px; }
 .kx-mock-role { font-size: 12px; color: var(--d-text); opacity: .85; }
@@ -77,7 +97,7 @@
 .kx-mock-toast small { display: block; font-size: 11px; color: #5d564a; }
 
 /* Profile content inside the mockup phone (wrapped so the tap demo can open it). */
-.kx-mock-profile { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
+.kx-mock-profile { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 0 14px; }
 
 /* Social link tiles, matching how real KONEX profiles show them. */
 .kx-socials { list-style: none; display: grid; gap: 6px; width: 100%; margin: 14px 0 0; padding: 0; }
@@ -86,76 +106,107 @@
 .kx-socials svg { width: 16px !important; height: 16px !important; }
 .kx-socials span { font-size: 9px; font-weight: 600; letter-spacing: .02em; opacity: .75; white-space: nowrap; }
 
-/* Tap demo. Static by default: the profile shows and the card, ring, flash and lock screen are hidden.
-   Once the section scrolls into view (.is-visible from useReveal) it loops every 9s:
-   lock screen → card taps → profile opens → visitor taps Exchange Contact → new lead arrives. */
-.kx-tap-card, .kx-tap-ring, .kx-tap-flash, .kx-tap-lock { position: absolute; pointer-events: none; opacity: 0; }
-.kx-tap-card { z-index: 4; left: 176px; top: 196px; width: 150px; aspect-ratio: 1.586; padding: 12px 14px; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #1d1e22 0%, #0b0b0d 60%, #24201a 100%); border: 1px solid rgba(214,181,126,.45); box-shadow: 0 22px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08); }
+/* Tap demo. Static by default: Safari shows the profile; the card, ring, flash, lock screen and
+   NFC banner are hidden. Once the section scrolls into view (.is-visible from useReveal) it loops
+   every 10s, following the real iPhone flow:
+   lock screen → card tapped at the top → "NFC Tag" banner → profile opens in Safari →
+   visitor taps Exchange Contact → new lead arrives. */
+.kx-tap-card, .kx-tap-ring, .kx-tap-flash, .kx-tap-lock, .kx-iph-banner { position: absolute; pointer-events: none; opacity: 0; }
+.kx-tap-card { z-index: 4; left: 204px; top: 58px; width: 150px; aspect-ratio: 1.586; padding: 12px 14px; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #1d1e22 0%, #0b0b0d 60%, #24201a 100%); border: 1px solid rgba(214,181,126,.45); box-shadow: 0 22px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08); }
 .kx-tap-card-logo { font-family: "Satoshi", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .22em; color: var(--d-gold); }
 .kx-tap-card svg { align-self: flex-end; width: 18px !important; height: 18px !important; color: rgba(214,181,126,.8); }
-.kx-tap-ring { z-index: 3; left: 196px; top: 236px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--d-gold); }
-.kx-tap-flash { z-index: 3; inset: 0; background: radial-gradient(70% 45% at 85% 45%, rgba(214,181,126,.45), transparent 70%); }
-.kx-tap-lock { z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 64px; gap: 14px; background: radial-gradient(120% 70% at 50% 0%, #2a2418, #0a0a0b 70%); }
-.kx-tap-lock-time { font-family: "Satoshi", sans-serif; font-size: 52px; font-weight: 600; letter-spacing: -.03em; color: #f1ece2; line-height: 1; }
-.kx-tap-lock-hint { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(214,181,126,.35); color: var(--d-gold); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
-.kx-tap-lock-hint svg { width: 14px !important; height: 14px !important; }
+.kx-tap-ring { z-index: 3; left: 222px; top: 96px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--d-gold); }
+.kx-tap-flash { z-index: 6; inset: 0; background: radial-gradient(80% 30% at 70% 0%, rgba(214,181,126,.4), transparent 70%); }
 
-.kx-after-visual.is-visible .kx-tap-card { animation: kx-tap-card 9s cubic-bezier(.3,.7,.25,1) .4s infinite both; }
-.kx-after-visual.is-visible .kx-tap-ring { animation: kx-tap-ring 9s ease-out .4s infinite both; }
+.kx-tap-lock { z-index: 4; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 50px; color: #fff; font-family: -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif;
+  background: radial-gradient(60% 40% at 15% 85%, rgba(214,181,126,.55), transparent 70%), radial-gradient(70% 45% at 90% 15%, rgba(140,100,50,.55), transparent 70%), linear-gradient(165deg, #1d1912 0%, #0b0a08 55%, #15120c 100%); }
+.kx-iph-lock-icon { width: 13px !important; height: 13px !important; opacity: .9; }
+.kx-iph-date { margin-top: 8px; font-size: 15px; font-weight: 600; opacity: .9; letter-spacing: -.01em; }
+.kx-iph-lock-time { font-size: 82px; font-weight: 700; line-height: 1; letter-spacing: -.03em; margin-top: 2px; }
+.kx-iph-quick { position: absolute; bottom: 34px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(40,40,40,.6); backdrop-filter: blur(10px); }
+.kx-iph-quick svg { width: 18px !important; height: 18px !important; }
+.kx-iph-quick-l { left: 26px; }
+.kx-iph-quick-r { right: 26px; }
+
+.kx-iph-banner { z-index: 6; top: 50px; left: 8px; right: 8px; display: grid; grid-template-columns: 34px 1fr auto; gap: 9px; align-items: center; padding: 10px 12px 10px 10px; border-radius: 20px; text-align: left; background: rgba(245,245,247,.94); color: #000; box-shadow: 0 10px 30px rgba(0,0,0,.35); font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; }
+.kx-iph-banner i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(180deg, #4aa8ff, #1b6be0); color: #fff; }
+.kx-iph-banner i svg { width: 22px !important; height: 22px !important; }
+.kx-iph-banner b { display: block; font-size: 12.5px; font-weight: 600; }
+.kx-iph-banner span { display: block; font-size: 11.5px; color: #3c3c43; line-height: 1.3; }
+.kx-iph-banner em { align-self: start; font-style: normal; font-size: 10.5px; color: #8a8a8e; }
+
+.kx-after-visual.is-visible .kx-tap-card { animation: kx-tap-card 10s cubic-bezier(.3,.7,.25,1) .4s infinite both; }
+.kx-after-visual.is-visible .kx-tap-ring { animation: kx-tap-ring 10s ease-out .4s infinite both; }
 .kx-after-visual.is-visible .kx-tap-ring-2 { animation-delay: .7s; }
-.kx-after-visual.is-visible .kx-tap-flash { animation: kx-tap-flash 9s ease .4s infinite both; }
-.kx-after-visual.is-visible .kx-tap-lock { animation: kx-tap-lock 9s ease .4s infinite both; }
-.kx-after-visual.is-visible .kx-mock-profile { animation: kx-tap-profile 9s cubic-bezier(.2,.8,.2,1) .4s infinite both; }
-.kx-after-visual.is-visible .kx-mock-submit { animation: kx-tap-press 9s ease .4s infinite both; }
-.kx-after-visual.is-visible .kx-mock-toast { animation: kx-tap-toast 9s ease .4s infinite both; }
-.kx-after-visual.is-visible .kx-mock-leads li:first-child { animation: kx-tap-lead 9s ease .4s infinite both; }
+.kx-after-visual.is-visible .kx-tap-flash { animation: kx-tap-flash 10s ease .4s infinite both; }
+.kx-after-visual.is-visible .kx-mock-phone { animation: kx-tap-buzz 10s linear .4s infinite both; }
+.kx-after-visual.is-visible .kx-tap-lock { animation: kx-tap-lock 10s ease .4s infinite both; }
+.kx-after-visual.is-visible .kx-iph-banner { animation: kx-tap-banner 10s cubic-bezier(.2,.8,.2,1) .4s infinite both; }
+.kx-after-visual.is-visible .kx-iph-safari { animation: kx-tap-safari 10s cubic-bezier(.2,.8,.2,1) .4s infinite both; }
+.kx-after-visual.is-visible .kx-mock-submit { animation: kx-tap-press 10s ease .4s infinite both; }
+.kx-after-visual.is-visible .kx-mock-toast { animation: kx-tap-toast 10s ease .4s infinite both; }
+.kx-after-visual.is-visible .kx-mock-leads li:first-child { animation: kx-tap-lead 10s ease .4s infinite both; }
 
 @keyframes kx-tap-card {
-  0% { opacity: 0; transform: translate(130px, 90px) rotate(-2deg); }
-  6% { opacity: 1; }
-  17% { transform: translate(0, 0) rotate(-14deg); }
-  20% { transform: translate(-3px, 2px) rotate(-14deg) scale(.97); }
-  24% { transform: translate(0, 0) rotate(-14deg); }
-  30% { opacity: 1; transform: translate(0, 0) rotate(-14deg); }
-  40%, 100% { opacity: 0; transform: translate(130px, 90px) rotate(-2deg); }
+  0% { opacity: 0; transform: translate(130px, -60px) rotate(-2deg); }
+  5% { opacity: 1; }
+  15% { transform: translate(0, 0) rotate(-14deg); }
+  18% { transform: translate(-3px, 2px) rotate(-14deg) scale(.97); }
+  21% { transform: translate(0, 0) rotate(-14deg); }
+  23% { opacity: 1; transform: translate(0, 0) rotate(-14deg); }
+  30%, 100% { opacity: 0; transform: translate(130px, -60px) rotate(-2deg); }
 }
 @keyframes kx-tap-ring {
-  0%, 18% { opacity: 0; transform: scale(1); }
-  20% { opacity: .9; }
-  38%, 100% { opacity: 0; transform: scale(5.5); }
+  0%, 17% { opacity: 0; transform: scale(1); }
+  19% { opacity: .9; }
+  34%, 100% { opacity: 0; transform: scale(5.5); }
 }
 @keyframes kx-tap-flash {
-  0%, 18% { opacity: 0; }
-  22% { opacity: 1; }
-  34%, 100% { opacity: 0; }
+  0%, 17% { opacity: 0; }
+  20% { opacity: 1; }
+  30%, 100% { opacity: 0; }
+}
+@keyframes kx-tap-buzz {
+  0%, 18% { translate: 0 0; }
+  18.6% { translate: -1.5px 0; }
+  19.2% { translate: 1.5px 0; }
+  19.8% { translate: -1px 0; }
+  20.4%, 100% { translate: 0 0; }
 }
 @keyframes kx-tap-lock {
-  0%, 20% { opacity: 1; }
-  26%, 92% { opacity: 0; }
+  0%, 38% { opacity: 1; }
+  44%, 92% { opacity: 0; }
   97%, 100% { opacity: 1; }
 }
-@keyframes kx-tap-profile {
-  0%, 21% { opacity: 0; translate: 0 48px; scale: .96; }
-  29% { opacity: 1; translate: 0 0; scale: 1; }
-  90% { opacity: 1; translate: 0 0; scale: 1; }
-  96%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+@keyframes kx-tap-banner {
+  0%, 20% { opacity: 0; translate: 0 -24px; scale: 1; }
+  24% { opacity: 1; translate: 0 0; scale: 1; }
+  36% { opacity: 1; translate: 0 0; scale: 1; }
+  37.5% { opacity: 1; translate: 0 0; scale: .96; }
+  41%, 100% { opacity: 0; translate: 0 -8px; scale: .96; }
+}
+@keyframes kx-tap-safari {
+  0%, 38% { opacity: 0; scale: .9; }
+  44% { opacity: 1; scale: 1; }
+  90% { opacity: 1; scale: 1; }
+  96%, 100% { opacity: 0; scale: 1; }
 }
 @keyframes kx-tap-press {
-  0%, 46% { scale: 1; box-shadow: 0 0 0 0 rgba(214,181,126,0); }
-  49% { scale: .92; box-shadow: 0 0 0 6px rgba(214,181,126,.35); }
-  53% { scale: 1; box-shadow: 0 0 0 12px rgba(214,181,126,0); }
+  0%, 52% { scale: 1; box-shadow: 0 0 0 0 rgba(214,181,126,0); }
+  55% { scale: .92; box-shadow: 0 0 0 6px rgba(214,181,126,.35); }
+  59% { scale: 1; box-shadow: 0 0 0 12px rgba(214,181,126,0); }
   100% { scale: 1; box-shadow: 0 0 0 0 rgba(214,181,126,0); }
 }
 @keyframes kx-tap-toast {
-  0%, 54% { opacity: 0; scale: .85; }
-  58% { opacity: 1; scale: 1.04; }
-  60%, 88% { opacity: 1; scale: 1; }
+  0%, 60% { opacity: 0; scale: .85; }
+  64% { opacity: 1; scale: 1.04; }
+  66%, 88% { opacity: 1; scale: 1; }
   94%, 100% { opacity: 0; scale: .9; }
 }
 @keyframes kx-tap-lead {
-  0%, 53% { opacity: 0; translate: 0 -10px; background: transparent; }
-  58% { opacity: 1; translate: 0 0; background: rgba(214,181,126,.14); }
-  78% { background: rgba(214,181,126,.14); }
+  0%, 59% { opacity: 0; translate: 0 -10px; background: transparent; }
+  64% { opacity: 1; translate: 0 0; background: rgba(214,181,126,.14); }
+  80% { background: rgba(214,181,126,.14); }
   86%, 92% { opacity: 1; translate: 0 0; background: transparent; }
   97%, 100% { opacity: 0; translate: 0 0; }
 }
@@ -315,8 +366,8 @@
   .kx-mock-stage { grid-template-columns: 1fr; justify-items: center; padding: 28px 20px 110px; }
   .kx-mock-dash { width: 100%; max-width: 360px; margin-top: 0; }
   .kx-mock-toast { right: 50%; transform: translateX(50%); bottom: 28px; white-space: nowrap; }
-  .kx-tap-card { left: calc(50% + 30px); top: 188px; width: 132px; }
-  .kx-tap-ring { left: calc(50% + 46px); top: 226px; }
+  .kx-tap-card { left: calc(50% + 28px); top: 58px; width: 132px; }
+  .kx-tap-ring { left: calc(50% + 52px); top: 92px; }
   .kx-show-stage { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -28px; padding: 40px 28px 24px; scrollbar-width: none; }
   .kx-show-stage::-webkit-scrollbar { display: none; }
   .kx-show-item { scroll-snap-align: center; }
