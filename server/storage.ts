@@ -27,6 +27,23 @@ import { eq, desc, sql, count, gte, and, like, inArray, isNull } from "drizzle-o
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 
+export interface AdminProfileRow {
+  id: number;
+  userId: number;
+  name: string;
+  title: string | null;
+  company: string | null;
+  slug: string;
+  photoUrl: string | null;
+  views: number;
+  createdAt: Date | null;
+  ownerEmail: string | null;
+  ownerCreatedAt: Date | null;
+  leadCount: number;
+  profileNumber: number;
+  isAdditional: boolean;
+}
+
 export interface IStorage {
   // User
   getUser(id: number): Promise<User | undefined>;
@@ -68,6 +85,7 @@ export interface IStorage {
   // Admin
   listAllUsers(): Promise<User[]>;
   listAllProfiles(): Promise<Profile[]>;
+  listAllProfilesForAdmin(): Promise<AdminProfileRow[]>;
   listAllLeads(): Promise<(Lead & { profileName?: string })[]>;
   deleteUser(userId: number): Promise<void>;
   getAdminAnalytics(): Promise<{ totalUsers: number; totalProfiles: number; totalLeads: number; totalViews: number }>;
@@ -348,6 +366,36 @@ export class DatabaseStorage implements IStorage {
 
   async listAllProfiles(): Promise<Profile[]> {
     return await db.select().from(profiles).orderBy(desc(profiles.createdAt));
+  }
+
+  async listAllProfilesForAdmin(): Promise<AdminProfileRow[]> {
+    const rows = await db
+      .select({
+        id: profiles.id,
+        userId: profiles.userId,
+        name: profiles.name,
+        title: profiles.title,
+        company: profiles.company,
+        slug: profiles.slug,
+        photoUrl: profiles.photoUrl,
+        views: profiles.views,
+        createdAt: profiles.createdAt,
+        ownerEmail: users.email,
+        ownerCreatedAt: users.createdAt,
+        leadCount: sql<number>`(SELECT COUNT(*) FROM ${leads} WHERE ${leads.profileId} = ${profiles.id})`,
+        // 1 = the owner's first profile; 2+ = additional profiles
+        profileNumber: sql<number>`ROW_NUMBER() OVER (PARTITION BY ${profiles.userId} ORDER BY ${profiles.createdAt} ASC NULLS FIRST, ${profiles.id} ASC)`,
+      })
+      .from(profiles)
+      .leftJoin(users, eq(profiles.userId, users.id))
+      .orderBy(desc(profiles.createdAt), desc(profiles.id));
+    return rows.map(r => ({
+      ...r,
+      views: r.views ?? 0,
+      leadCount: Number(r.leadCount),
+      profileNumber: Number(r.profileNumber),
+      isAdditional: Number(r.profileNumber) > 1,
+    }));
   }
 
   async listAllLeads(): Promise<(Lead & { profileName?: string })[]> {

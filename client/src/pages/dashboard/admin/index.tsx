@@ -31,6 +31,9 @@ interface ActivityItem {
   meta?: Record<string, any>;
 }
 
+// New sign-ups and activity show up without reloading the page.
+const LIVE = { refetchInterval: 30_000, refetchOnWindowFocus: true, staleTime: 0 } as const;
+
 export default function AdminDashboard() {
   const { data: analytics, isLoading } = useQuery<{
     totalUsers: number;
@@ -39,18 +42,22 @@ export default function AdminDashboard() {
     totalViews: number;
   }>({
     queryKey: ["/api/admin/analytics"],
+    ...LIVE,
   });
 
   const { data: growth } = useQuery<GrowthData[]>({
     queryKey: ["/api/admin/growth"],
+    ...LIVE,
   });
 
   const { data: topProfiles } = useQuery<TopProfile[]>({
     queryKey: ["/api/admin/top-profiles"],
+    ...LIVE,
   });
 
   const { data: recentActivity } = useQuery<ActivityItem[]>({
     queryKey: ["/api/admin/activity"],
+    ...LIVE,
   });
 
   if (isLoading) {
@@ -242,13 +249,27 @@ export default function AdminDashboard() {
               <CardTitle className="text-base">Manage Users</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground text-sm mb-3">View and manage all registered accounts.</p>
-              <Link href="/dashboard/admin/users">
-                <Button className="w-full" data-testid="link-admin-users">
-                  View All Users
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Button>
-              </Link>
+              <p className="text-muted-foreground text-sm mb-3">Every account and digital profile, updated automatically.</p>
+              <div className="space-y-2">
+                <Link href="/dashboard/admin/users">
+                  <Button className="w-full" data-testid="link-admin-users">
+                    All Users
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </Link>
+                <Link href="/dashboard/admin/users?tab=profiles">
+                  <Button variant="outline" className="w-full" data-testid="link-admin-profiles">
+                    All Profiles
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </Link>
+                <Link href="/dashboard/admin/users?tab=recent">
+                  <Button variant="outline" className="w-full" data-testid="link-admin-recent">
+                    Recent Sign-ups
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </Link>
+              </div>
             </CardContent>
           </Card>
 

@@ -753,15 +753,30 @@ export async function registerRoutes(
 
   app.get("/api/admin/users", requireAdmin, async (_req, res) => {
     const allUsers = await storage.listAllUsers();
-    const allProfiles = await storage.listAllProfiles();
-    const usersWithProfiles = allUsers.map(u => ({
-      id: u.id,
-      email: u.email,
-      isAdmin: u.isAdmin,
-      createdAt: u.createdAt,
-      profile: allProfiles.find(p => p.userId === u.id) || null,
-    }));
+    const allProfiles = await storage.listAllProfilesForAdmin();
+    const byUser = new Map<number, typeof allProfiles>();
+    for (const p of allProfiles) {
+      const list = byUser.get(p.userId) ?? [];
+      list.push(p);
+      byUser.set(p.userId, list);
+    }
+    const usersWithProfiles = allUsers.map(u => {
+      const userProfiles = (byUser.get(u.id) ?? []).sort((a, b) => a.profileNumber - b.profileNumber);
+      return {
+        id: u.id,
+        email: u.email,
+        isAdmin: u.isAdmin,
+        createdAt: u.createdAt,
+        profile: userProfiles[0] || null,
+        profiles: userProfiles,
+      };
+    });
     res.json(usersWithProfiles);
+  });
+
+  // Every digital profile, including additional profiles, with its owner's email.
+  app.get("/api/admin/profiles", requireAdmin, async (_req, res) => {
+    res.json(await storage.listAllProfilesForAdmin());
   });
 
   app.get("/api/admin/users/:id", requireAdmin, async (req, res) => {
