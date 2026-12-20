@@ -230,7 +230,7 @@ function LayoutShellInner({ children }: LayoutShellProps) {
 
       {/* Main Content */}
       <main
-        className="flex-1 md:ml-64 pt-16 md:pt-0 min-h-screen transition-colors duration-300"
+        className="flex-1 min-w-0 md:ml-64 pt-16 md:pt-0 min-h-screen transition-colors duration-300"
         style={{ background: mainBg }}
       >
         <div
