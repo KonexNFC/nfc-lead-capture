@@ -116,7 +116,10 @@ export default function PublicProfile() {
   // Track page view once profile loads
   useEffect(() => {
     if (profile && slug) {
-      const source = document.referrer
+      const url = new URL(window.location.href);
+      const src = url.searchParams.get("src");
+      const source = src === "qr" || src === "nfc" ? src
+        : document.referrer
         ? document.referrer.includes("wa.me") ? "whatsapp"
           : document.referrer.includes("t.me") ? "telegram"
           : document.referrer.includes("linkedin") ? "linkedin"
@@ -124,6 +127,12 @@ export default function PublicProfile() {
           : "referral"
         : "direct";
       trackEvent(slug, "view", { source });
+      if (src === "qr") trackEvent(slug, "qr_scan");
+      // Drop the marker so a reload or a shared link isn't counted as another scan.
+      if (src) {
+        url.searchParams.delete("src");
+        window.history.replaceState(window.history.state, "", url.toString());
+      }
     }
   }, [profile?.id]);
 
@@ -197,6 +206,7 @@ export default function PublicProfile() {
     <ContactCard 
       profile={profile}
       onClose={handleClose}
+      onSaveContact={() => trackEvent(slug, "save_contact")}
     />
   ) : (
     <LeadForm 
@@ -222,6 +232,7 @@ export default function PublicProfile() {
           layoutVariant={resolvedCust.layoutVariant}
           themeCustomizations={branding.themeCustomizations as ThemeCustomizations}
           themeId={branding.selectedThemeId}
+          onSaveContact={() => trackEvent(slug, "save_contact")}
           extraActions={
             <button
               className="w-full rounded-xl min-h-[48px] py-2 px-3 text-sm font-semibold shadow-lg flex items-center justify-center gap-1.5 leading-tight text-white"

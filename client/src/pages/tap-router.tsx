@@ -21,7 +21,8 @@ export default function TapRouter({ cardCode }: { cardCode: string }) {
   useEffect(() => {
     async function fetchTap() {
       try {
-        const res = await fetch(`/api/tap/${cardCode}`);
+        const fromQr = new URLSearchParams(window.location.search).get("src") === "qr";
+        const res = await fetch(`/api/tap/${cardCode}${fromQr ? "?src=qr" : ""}`);
         if (res.status === 404) {
           setTapData({ status: "not_found", cardCode });
           setLoading(false);

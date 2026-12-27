@@ -333,7 +333,7 @@ export default function Dashboard() {
             <div className="bg-white p-2 rounded-lg border">
               <QRCodeSVG 
                 id="qr-code"
-                value={profileUrl} 
+                value={`${profileUrl}?src=qr`}
                 size={80}
                 level="H"
                 includeMargin={false}

@@ -210,7 +210,7 @@ export default function MyCardsPage() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {cards?.map((card) => {
-            const cardLabel = card.nickname || `Card #${card.cardCode.slice(-4)}`;
+            const cardLabel = card.nickname || `Card #${card.cardCode.split("-")[2] || card.cardCode.slice(-4)}`;
             const tapUrl = getTapUrl(card.cardCode);
 
             return (
@@ -272,6 +272,10 @@ export default function MyCardsPage() {
                         <Nfc className="h-4 w-4" />
                         <span data-testid={`text-tap-count-${card.id}`}>{card.tapCount} taps</span>
                       </div>
+                      <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <QrCode className="h-4 w-4" />
+                        <span data-testid={`text-qr-count-${card.id}`}>{card.qrScanCount} scans</span>
+                      </div>
                       {card.lastTapAt && (
                         <span className="text-xs text-muted-foreground" data-testid={`text-last-tap-${card.id}`}>
                           {formatDistanceToNow(new Date(card.lastTapAt), { addSuffix: true })}
@@ -282,7 +286,7 @@ export default function MyCardsPage() {
 
                   <div className="flex items-center gap-3 pt-2 border-t border-border/50">
                     <div className="bg-white p-1.5 rounded-md">
-                      <QRCodeSVG value={tapUrl} size={56} level="M" includeMargin={false} />
+                      <QRCodeSVG value={`${tapUrl}?src=qr`} size={56} level="M" includeMargin={false} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-muted-foreground truncate">{tapUrl}</p>

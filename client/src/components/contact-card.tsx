@@ -17,10 +17,11 @@ import type { Profile } from "@shared/schema";
 interface ContactCardProps {
   profile: Profile;
   onClose?: () => void;
+  onSaveContact?: () => void;
   showSuccessBanner?: boolean;
 }
 
-export function ContactCard({ profile, onClose, showSuccessBanner = true }: ContactCardProps) {
+export function ContactCard({ profile, onClose, onSaveContact, showSuccessBanner = true }: ContactCardProps) {
   const links = (profile.links || {}) as Record<string, string>;
   
   const phone = links.phone;
@@ -40,7 +41,8 @@ export function ContactCard({ profile, onClose, showSuccessBanner = true }: Cont
       website: website,
       photoUrl: profile.photoUrl || undefined,
     };
-    downloadVCard(vcardData);
+    void downloadVCard(vcardData);
+    onSaveContact?.();
   };
 
   const getInitials = (name: string) => {

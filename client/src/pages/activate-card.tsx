@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, errorMessage } from "@/lib/queryClient";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,6 +22,7 @@ export default function ActivateCard({ cardCode: initialCardCode }: { cardCode?:
   const [activationResult, setActivationResult] = useState<ActivationResult>({});
   const [manualCode, setManualCode] = useState("");
   const [codeError, setCodeError] = useState("");
+  const [genericError, setGenericError] = useState("");
 
   const activeCode = initialCardCode || manualCode.trim();
 
@@ -39,6 +40,7 @@ export default function ActivateCard({ cardCode: initialCardCode }: { cardCode?:
     },
     onError: (error: Error) => {
       const msg = error.message;
+      setGenericError(msg.startsWith("429") ? errorMessage(error) : "");
       if (msg.startsWith("409") && msg.includes("PROFILE_REQUIRED")) {
         setActivationState("profile_required");
       } else if (msg.startsWith("409")) {
@@ -152,7 +154,7 @@ export default function ActivateCard({ cardCode: initialCardCode }: { cardCode?:
             </div>
             <div className="space-y-3">
               <Input
-                placeholder="e.g. KONEX-B-0001"
+                placeholder="e.g. KONEX-B-00042-7KQ4XM"
                 value={manualCode}
                 onChange={(e) => {
                   setManualCode(e.target.value.toUpperCase());
@@ -361,7 +363,7 @@ export default function ActivateCard({ cardCode: initialCardCode }: { cardCode?:
             <div className="space-y-2">
               <h1 className="text-2xl font-bold text-foreground">Activation Failed</h1>
               <p className="text-muted-foreground" data-testid="text-error-generic">
-                Something went wrong. Please try again later.
+                {genericError || "Something went wrong. Please try again later."}
               </p>
             </div>
             <div className="flex flex-col gap-2">

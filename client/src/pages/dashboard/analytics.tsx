@@ -96,12 +96,12 @@ export default function AnalyticsPage() {
   const isLoading = ovLoading || trendLoading || ctasLoading;
 
   const totalClicks = ctas?.reduce((s, c) => {
-    const isClick = c.eventType !== "view" && c.eventType !== "form_submit";
+    const isClick = c.eventType !== "view" && c.eventType !== "form_submit" && c.eventType !== "qr_scan";
     return s + (isClick ? c.count : 0);
   }, 0) || 0;
 
   const ctaBarData = (ctas || [])
-    .filter(c => c.eventType !== "view")
+    .filter(c => c.eventType !== "view" && c.eventType !== "qr_scan")
     .map(c => ({
       name: EVENT_LABELS[c.eventType]?.label || c.eventType,
       count: c.count,
@@ -111,7 +111,7 @@ export default function AnalyticsPage() {
     .slice(0, 8);
 
   const sourceData = (sources || []).map(s => ({
-    name: s.source.charAt(0).toUpperCase() + s.source.slice(1),
+    name: s.source === "nfc" ? "Card tap" : s.source === "qr" ? "QR code" : s.source.charAt(0).toUpperCase() + s.source.slice(1),
     value: s.count,
   }));
 

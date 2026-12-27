@@ -11,7 +11,7 @@ export default function KonexSaveContactCTA({ profile }: KonexSaveContactCTAProp
 
   const links = (profile.links || {}) as Record<string, string>;
 
-  const handleSaveContact = () => {
+  const handleSaveContact = async () => {
     try {
       const vcardData: VCardData = {
         name: profile.name,
@@ -23,7 +23,7 @@ export default function KonexSaveContactCTA({ profile }: KonexSaveContactCTAProp
         website: links.website,
         photoUrl: profile.photoUrl || undefined,
       };
-      downloadVCard(vcardData);
+      await downloadVCard(vcardData);
       setStatus("success");
       setTimeout(() => setStatus("idle"), 2000);
     } catch (e) {

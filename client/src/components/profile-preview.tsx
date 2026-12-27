@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   Briefcase,
   Mail,
@@ -24,7 +25,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { downloadVCard, type VCardData } from "@/lib/vcard";
+import { downloadVCard, preloadVCardPhoto, type VCardData } from "@/lib/vcard";
 import { socialHandleToUrl } from "@/lib/social-utils";
 import {
   resolveCustomizations,
@@ -268,6 +269,7 @@ function SocialIconTile({
 export function ProfilePreview({
   profile,
   mock,
+  onSaveContact,
   extraActions,
   layoutVariant,
   themeCustomizations,
@@ -303,6 +305,11 @@ export function ProfilePreview({
   const headingFont = fontFamilyFromStyle(c.fontStyle);
   const crPx = cardRadiusPx(c.cardRadius);
 
+  // Get the photo ready early so "Save Contact" responds straight away.
+  useEffect(() => {
+    if (!mock) preloadVCardPhoto(profile.photoUrl);
+  }, [mock, profile.photoUrl]);
+
   const saveContact = () => {
     const vcardData: VCardData = {
       name: profile.name,
@@ -314,7 +321,8 @@ export function ProfilePreview({
       website: links.website,
       photoUrl: profile.photoUrl || undefined,
     };
-    downloadVCard(vcardData);
+    void downloadVCard(vcardData);
+    onSaveContact?.();
   };
 
   // ─────────────────────────────────────────────────────────────────────────

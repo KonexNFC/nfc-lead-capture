@@ -106,6 +106,7 @@ export interface IStorage {
   listAllCards(filters?: { status?: string; productTier?: string; search?: string }): Promise<Card[]>;
   getCardStats(): Promise<{ total: number; activated: number; unassigned: number; suspended: number; lost: number }>;
   incrementCardTapCount(cardId: number): Promise<void>;
+  incrementCardQrScanCount(cardId: number): Promise<void>;
 
   // Card Tap Events
   createTapEvent(event: InsertCardTapEvent): Promise<CardTapEvent>;
@@ -654,6 +655,13 @@ export class DatabaseStorage implements IStorage {
     await db.update(cards).set({
       tapCount: sql`${cards.tapCount} + 1`,
       lastTapAt: new Date(),
+      updatedAt: new Date(),
+    }).where(eq(cards.id, cardId));
+  }
+
+  async incrementCardQrScanCount(cardId: number): Promise<void> {
+    await db.update(cards).set({
+      qrScanCount: sql`${cards.qrScanCount} + 1`,
       updatedAt: new Date(),
     }).where(eq(cards.id, cardId));
   }

@@ -255,7 +255,7 @@ export default function AdminCards() {
 
   const handleDownloadQR = async (cardCode: string) => {
     try {
-      const url = getTapUrl(cardCode);
+      const url = `${getTapUrl(cardCode)}?src=qr`;
       const dataUrl = await QRCode.toDataURL(url, { width: 512, margin: 2 });
       const a = document.createElement("a");
       a.href = dataUrl;
@@ -288,7 +288,7 @@ export default function AdminCards() {
 
   const tierCodePreview = genTier === "basic" ? "B" : genTier === "premium" ? "P" : genTier === "elite" ? "E" : "C";
   const startNum = parseInt(genStartNumber, 10) || 1;
-  const previewCode = `KONEX-${tierCodePreview}-${String(startNum).padStart(5, "0")}`;
+  const previewCode = `KONEX-${tierCodePreview}-${String(startNum).padStart(5, "0")}-******`;
 
   const statItems = [
     { label: "Total Cards", value: stats?.total ?? 0, color: "text-blue-500" },
@@ -381,6 +381,9 @@ export default function AdminCards() {
                 <div className="rounded-md bg-muted/50 px-3 py-2">
                   <p className="text-xs text-muted-foreground">
                     Preview: <span className="font-mono font-medium text-foreground">{previewCode}</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    The last 6 characters are random, so nobody can guess a card that hasn't been activated. Use the encoding CSV when programming cards.
                   </p>
                 </div>
                 <div className="space-y-1">
@@ -721,8 +724,8 @@ export default function AdminCards() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-xs text-muted-foreground">Tap Count</p>
-                  <p className="text-sm font-medium" data-testid="detail-tap-count">{detailCard.tapCount}</p>
+                  <p className="text-xs text-muted-foreground">Taps / QR scans</p>
+                  <p className="text-sm font-medium" data-testid="detail-tap-count">{detailCard.tapCount} / {detailCard.qrScanCount}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Created At</p>

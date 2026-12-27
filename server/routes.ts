@@ -21,6 +21,7 @@ import {
 } from "./email";
 import { quoteRequestInputSchema, quoteProductLabel, QUOTE_STATUSES } from "@shared/quotes";
 import { buildSitemap } from "./seo";
+import { CARD_CODE_PATTERN, buildCardCode, cardCodeNumber } from "./card-codes";
 import {
   SKU_CATALOG,
   createPayPalOrder,
@@ -1051,7 +1052,7 @@ export async function registerRoutes(
       // Record unknown card taps so real, in-circulation cards can be re-registered.
       // Rate-limited per IP and capped in storage to prevent abuse.
       const code = req.params.cardCode.trim().toUpperCase();
-      if (/^KONEX-[BPEC]-\d{1,6}$/.test(code)) {
+      if (CARD_CODE_PATTERN.test(code)) {
         // req.ip is proxy-aware in production ("trust proxy" set in auth setup)
         const ip = req.ip || "unknown";
         const now = Date.now();
@@ -1085,18 +1086,25 @@ export async function registerRoutes(
     if (card.status === "active" && card.profileId) {
       const profile = await storage.getProfileById(card.profileId);
       if (profile) {
-        await storage.incrementCardTapCount(card.id);
+        // The card's QR code links here with ?src=qr; the chip links here without it.
+        const isQr = req.query.src === "qr";
+        if (isQr) await storage.incrementCardQrScanCount(card.id);
+        else await storage.incrementCardTapCount(card.id);
         await storage.createTapEvent({
           cardId: card.id,
           ownerId: card.ownerId,
-          eventType: "nfc_tap",
+          eventType: isQr ? "qr_scan" : "nfc_tap",
           userAgent: req.headers["user-agent"] || null,
           referer: req.headers["referer"] || null,
           ipAddress: req.ip || null,
           destinationUrl: `/u/${profile.slug}`,
         });
-        await storage.incrementProfileViews(profile.id);
-        return res.json({ status: "active", redirectTo: `/u/${profile.slug}`, profileSlug: profile.slug });
+        // The profile page counts its own view when it opens, so don't count one here too.
+        return res.json({
+          status: "active",
+          redirectTo: `/u/${profile.slug}?src=${isQr ? "qr" : "nfc"}`,
+          profileSlug: profile.slug,
+        });
       }
     }
 
@@ -1116,6 +1124,22 @@ export async function registerRoutes(
     }
 
     const card = await storage.getCardByCode(normalizedCode);
+
+    // Slow down anyone trying lots of codes to find an unclaimed card. Re-checking
+    // a card you already own is never limited.
+    if (card?.ownerId !== req.user.id) {
+      const hour = 60 * 60_000;
+      const allowed =
+        checkRateLimit(`card-activate:user:${req.user.id}`, 10, hour) &&
+        checkRateLimit(`card-activate:ip:${req.ip}`, 30, hour);
+      if (!allowed) {
+        console.warn(`[cards] Activation limit reached by user ${req.user.id}`);
+        return res.status(429).json({
+          message: "Too many activation attempts. Please wait an hour and try again, or contact support.",
+        });
+      }
+    }
+
     if (!card) return res.status(404).json({ message: "Card not found" });
 
     const mismatch = validateCardCodeTier(card.cardCode, card.productTier);
@@ -1295,24 +1319,26 @@ export async function registerRoutes(
     const expectedPrefix = TIER_PREFIX_MAP[productTier];
     if (!expectedPrefix) return res.status(400).json({ message: `Unknown product tier: ${productTier}` });
 
+    // Codes end in random characters, so compare numbers to spot a reused range.
+    const tierCards = await storage.listAllCards({ productTier });
+    const dupes = tierCards
+      .filter((c) => {
+        const n = cardCodeNumber(c.cardCode);
+        return n >= start && n < start + quantity;
+      })
+      .map((c) => c.cardCode);
+    if (dupes.length > 0) {
+      return res.status(409).json({ message: `Card numbers already used: ${dupes.join(", ")}. Adjust the start number.` });
+    }
+
     const cardsToCreate = [];
-    const duplicateCheck: string[] = [];
     for (let i = 0; i < quantity; i++) {
-      const seqNum = String(start + i).padStart(5, "0");
-      const cardCode = `KONEX-${expectedPrefix}-${seqNum}`;
-      duplicateCheck.push(cardCode);
       cardsToCreate.push({
-        cardCode,
+        cardCode: buildCardCode(expectedPrefix, start + i),
         productTier,
         status: "unassigned" as const,
         nickname: nicknamePattern ? `${nicknamePattern} ${start + i}` : null,
       });
-    }
-
-    const existingCards = await storage.getCardsByCodes(duplicateCheck);
-    if (existingCards.length > 0) {
-      const dupes = existingCards.map(c => c.cardCode).join(", ");
-      return res.status(409).json({ message: `Duplicate card codes found: ${dupes}. Adjust the start number.` });
     }
 
     const created = await storage.batchCreateCards(cardsToCreate);
@@ -2028,11 +2054,7 @@ export async function registerRoutes(
     const prefix =
       tier === "basic" ? "B" : tier === "premium" ? "P" : tier === "elite" ? "E" : "C";
     const rows = await storage.listAllCards({ productTier: tier });
-    const max = rows.reduce((acc, c) => {
-      const parts = c.cardCode.split("-");
-      const num = parseInt(parts[parts.length - 1] || "0", 10);
-      return num > acc ? num : acc;
-    }, 0);
+    const max = rows.reduce((acc, c) => Math.max(acc, cardCodeNumber(c.cardCode)), 0);
     const next = String(max + 1).padStart(5, "0");
     return `KONEX-${prefix}-${next}`;
   }
@@ -2530,9 +2552,9 @@ export async function registerRoutes(
     if (links.website) lines.push(`URL:${links.website}`);
     if (links.linkedin) lines.push(`URL;TYPE=LinkedIn:${links.linkedin}`);
     if (profile.bio) lines.push(`NOTE:${profile.bio.replace(/\n/g, "\\n")}`);
-    if (profile.photoUrl) lines.push(`PHOTO;VALUE=URI:${profile.photoUrl}`);
 
     const appBase = process.env.APP_BASE_URL || "https://konexnfc.com";
+    if (profile.photoUrl) lines.push(`PHOTO;VALUE=URI:${new URL(profile.photoUrl, appBase).href}`);
     lines.push(`URL;TYPE=Profile:${appBase}/u/${slug}`);
     lines.push("END:VCARD");
 
