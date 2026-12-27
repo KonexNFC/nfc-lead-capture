@@ -20,7 +20,7 @@ import { ProfileModulesRenderer } from "@/components/profile-modules";
 import { KonexLogo } from "@/components/konex/KonexLogo";
 import { socialHandleToUrl } from "@/lib/social-utils";
 import { getTheme, resolveCustomizations, buildThemeCssVars, fontFamilyFromStyle, type ThemeCustomizations } from "@/lib/themes";
-import type { Profile, ProfileBranding, ProfileTextOverrides } from "@shared/schema";
+import type { Profile, ProfileBranding, ProfileModules, ProfileTextOverrides } from "@shared/schema";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { loadBrandFont } from "@/lib/brand-fonts";
 
@@ -53,7 +53,7 @@ export default function PublicProfile() {
   const { data: profile, isLoading, error } = usePublicProfile(slug);
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submittedData, setSubmittedData] = useState<{ whatsapp?: string } | null>(null);
+  const [submittedData, setSubmittedData] = useState<{ whatsapp?: string; copyTo?: string; copySent?: boolean } | null>(null);
   const handleOpen = () => {
     setIsOpen(true);
   };
@@ -66,8 +66,8 @@ export default function PublicProfile() {
     }, 300);
   };
 
-  const handleSuccess = (data: { whatsapp?: string }) => {
-    setSubmittedData(data);
+  const handleSuccess = ({ copyTo, copySent, ...data }: { whatsapp?: string; copyTo?: string; copySent?: boolean }) => {
+    setSubmittedData({ ...data, copyTo, copySent });
     setIsSubmitted(true);
     trackEvent(slug, "form_submit");
     if (data.whatsapp || data) {
@@ -203,15 +203,25 @@ export default function PublicProfile() {
   }
 
   const FormContent = isSubmitted ? (
+    <>
+    {submittedData?.copyTo && (
+      <p className="text-sm text-center text-muted-foreground" data-testid="text-copy-status">
+        {submittedData.copySent
+          ? <>We're emailing {profile.name}'s details to <strong>{submittedData.copyTo}</strong>.</>
+          : <>We couldn't email a copy this time. Use Save Contact below instead.</>}
+      </p>
+    )}
     <ContactCard 
       profile={profile}
       onClose={handleClose}
       onSaveContact={() => trackEvent(slug, "save_contact")}
     />
+    </>
   ) : (
     <LeadForm 
       slug={slug} 
       profileName={profile.name}
+      offerCopy={(profile.modules as ProfileModules | null)?.thankYou?.enabled !== false}
       onSuccess={handleSuccess} 
     />
   );
@@ -330,14 +340,17 @@ function CTAIcons({ links }: { links: Record<string, string> }) {
 function LeadForm({ 
   slug, 
   profileName,
+  offerCopy,
   onSuccess 
 }: { 
   slug: string; 
   profileName: string;
-  onSuccess: (data: { whatsapp?: string; name?: string; telephone?: string }) => void;
+  offerCopy: boolean;
+  onSuccess: (data: { whatsapp?: string; name?: string; telephone?: string; copyTo?: string; copySent?: boolean }) => void;
 }) {
   const submitLead = useSubmitLead();
   const [sameAsPhone, setSameAsPhone] = useState(false);
+  const [sendCopy, setSendCopy] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   
   const getSavedContact = (): { name?: string; telephone?: string; whatsapp?: string; email?: string; company?: string; note?: string } => {
@@ -375,8 +388,13 @@ function LeadForm({
 
   const onSubmit = (data: z.infer<typeof leadFormSchema>) => {
     setSubmitError(null);
-    submitLead.mutate({ ...data, slug }, {
-      onSuccess: () => {
+    const wantsCopy = offerCopy && sendCopy;
+    if (wantsCopy && !data.email) {
+      form.setError("email", { message: "Add your email so we know where to send it" }, { shouldFocus: true });
+      return;
+    }
+    submitLead.mutate({ ...data, slug, sendCopy: wantsCopy }, {
+      onSuccess: (result) => {
         try {
           localStorage.setItem(`${STORAGE_KEY_PREFIX}${slug}`, JSON.stringify({
             name: data.name,
@@ -388,7 +406,8 @@ function LeadForm({
           }));
         } catch (e) {}
         form.reset();
-        onSuccess({ whatsapp: data.whatsapp, name: data.name, telephone: data.telephone });
+        onSuccess({ whatsapp: data.whatsapp, name: data.name, telephone: data.telephone,
+          ...(wantsCopy ? { copyTo: data.email, copySent: (result as { copySent?: boolean }).copySent === true } : {}) });
       },
       onError: (error) => {
         setSubmitError("Something went wrong. Please try again.");
@@ -507,6 +526,25 @@ function LeadForm({
           )}
         />
 
+        {offerCopy && (
+          <div className="flex items-start gap-3 rounded-md border p-3">
+            <Checkbox
+              id="send-copy"
+              checked={sendCopy}
+              onCheckedChange={(checked) => {
+                setSendCopy(checked === true);
+                if (!checked) form.clearErrors("email");
+              }}
+              className="mt-0.5"
+              data-testid="checkbox-send-copy"
+            />
+            <label htmlFor="send-copy" className="text-sm leading-snug cursor-pointer">
+              Email me {profileName}'s contact details
+              <span className="block text-xs text-muted-foreground mt-0.5">One email only. No mailing list.</span>
+            </label>
+          </div>
+        )}
+
         {/* Company - Optional */}
         <FormField
           control={form.control}
@@ -543,7 +581,7 @@ function LeadForm({
           data-testid="button-submit-form"
         >
           {submitLead.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Save
+          Share my details
         </Button>
       </form>
     </Form>

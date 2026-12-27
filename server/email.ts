@@ -9,6 +9,7 @@ type MailMessage = {
   text?: string;
   html?: string;
   replyTo?: string;
+  attachments?: { filename: string; content: string; contentType: string }[];
 };
 
 async function getCredentials() {
@@ -62,6 +63,9 @@ async function getMailClient() {
           text: msg.text,
           html: msg.html,
           ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
+          ...(msg.attachments
+            ? { attachments: msg.attachments.map(a => ({ filename: a.filename, content: a.content, content_type: a.contentType })) }
+            : {}),
         }),
       });
       if (!res.ok) {
@@ -74,6 +78,15 @@ async function getMailClient() {
 }
 
 const BASE = process.env.APP_BASE_URL || 'https://konexnfc.com';
+
+// Names, notes and messages are typed by people, so make them safe to put in an email.
+function esc(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function oneLine(value: string, max: number): string {
+  return value.replace(/\s+/g, ' ').trim().slice(0, max);
+}
 
 // ─── Templates ─────────────────────────────────────────────────────────────────
 
@@ -166,23 +179,23 @@ export async function sendLeadNotificationEmail(
   try {
     const { client, fromEmail } = await getMailClient();
     const rows = [
-      leadDetails.email && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Email</td><td style="padding:4px 0;font-size:14px;color:#333;">${leadDetails.email}</td></tr>`,
-      leadDetails.telephone && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Phone</td><td style="padding:4px 0;font-size:14px;color:#333;">${leadDetails.telephone}</td></tr>`,
-      leadDetails.company && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Company</td><td style="padding:4px 0;font-size:14px;color:#333;">${leadDetails.company}</td></tr>`,
-      leadDetails.note && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Note</td><td style="padding:4px 0;font-size:14px;color:#333;">${leadDetails.note}</td></tr>`,
+      leadDetails.email && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Email</td><td style="padding:4px 0;font-size:14px;color:#333;">${esc(leadDetails.email)}</td></tr>`,
+      leadDetails.telephone && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Phone</td><td style="padding:4px 0;font-size:14px;color:#333;">${esc(leadDetails.telephone)}</td></tr>`,
+      leadDetails.company && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Company</td><td style="padding:4px 0;font-size:14px;color:#333;">${esc(leadDetails.company)}</td></tr>`,
+      leadDetails.note && `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">Note</td><td style="padding:4px 0;font-size:14px;color:#333;">${esc(leadDetails.note)}</td></tr>`,
     ].filter(Boolean).join('');
 
     await client.send({
       to: toEmail,
       from: { email: fromEmail, name: 'KONEX' },
-      subject: `New lead: ${leadName} viewed your KONEX profile`,
+      subject: `New lead: ${oneLine(leadName, 100)} viewed your KONEX profile`,
       text: `New lead from "${profileName}": ${leadName}\n${leadContact}`,
       html: emailWrapper(`
         <div style="background:#f9fafb;border-radius:12px;padding:32px;border:1px solid #e5e7eb;">
           <h2 style="font-size:20px;font-weight:600;color:#111;margin:0 0 8px;">New Lead Captured</h2>
-          <p style="font-size:14px;color:#888;margin:0 0 20px;">From your profile &ldquo;${profileName}&rdquo;</p>
+          <p style="font-size:14px;color:#888;margin:0 0 20px;">From your profile &ldquo;${esc(profileName)}&rdquo;</p>
           <div style="background:#fff;border-radius:8px;padding:16px;border:1px solid #e5e7eb;">
-            <p style="font-size:16px;font-weight:600;color:#111;margin:0 0 12px;">${leadName}</p>
+            <p style="font-size:16px;font-weight:600;color:#111;margin:0 0 12px;">${esc(leadName)}</p>
             <table style="border-collapse:collapse;">${rows}</table>
           </div>
         </div>
@@ -191,6 +204,79 @@ export async function sendLeadNotificationEmail(
     console.log(`[EMAIL] Lead notification sent to ${toEmail}`);
   } catch (err) {
     console.error(`[EMAIL ERROR] Lead notification to ${toEmail}:`, err);
+  }
+}
+
+// ─── Thank-you with the profile owner's contact (only when the visitor asks) ───
+
+export async function sendContactCopyEmail(params: {
+  toEmail: string;
+  visitorName: string;
+  message?: string;
+  profile: { name: string; title?: string | null; company?: string | null; slug: string };
+  contact: { phone?: string; whatsapp?: string; email?: string; website?: string };
+  contactFile: string;
+}): Promise<void> {
+  const { toEmail, profile, contact } = params;
+  try {
+    const { client, fromEmail } = await getMailClient();
+    const name = oneLine(profile.name, 100);
+    const firstName = oneLine(params.visitorName, 100).split(' ')[0];
+    const message = params.message?.trim().slice(0, 300)
+      || "Thanks for connecting. Here are my details so you have them to hand.";
+    const role = [profile.title, profile.company].filter(Boolean).map(v => oneLine(v!, 120)).join(', ');
+    const profileUrl = `${BASE}/u/${encodeURIComponent(profile.slug)}`;
+    const website = contact.website
+      ? (/^https?:\/\//i.test(contact.website) ? contact.website : `https://${contact.website}`)
+      : undefined;
+    const waNumber = contact.whatsapp?.replace(/\D/g, '');
+
+    const details = [
+      contact.phone && { label: 'Phone', value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, '')}` },
+      contact.whatsapp && waNumber && { label: 'WhatsApp', value: contact.whatsapp, href: `https://wa.me/${waNumber}` },
+      contact.email && { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+      website && { label: 'Website', value: contact.website!, href: website },
+    ].filter((d): d is { label: string; value: string; href: string } => !!d);
+
+    const rows = details.map(d =>
+      `<tr><td style="padding:4px 12px 4px 0;color:#888;font-size:14px;">${d.label}</td><td style="padding:4px 0;font-size:14px;"><a href="${esc(d.href)}" style="color:#111;">${esc(d.value)}</a></td></tr>`,
+    ).join('');
+    const why = `You're getting this one email because you asked for ${name}'s details on KONEX. You haven't been added to a mailing list. If this wasn't you, you can ignore it.`;
+
+    await client.send({
+      to: toEmail,
+      from: { email: fromEmail, name: `${name.replace(/[<>()\[\]\\",:;@]/g, '').trim() || 'Your contact'} via KONEX` },
+      replyTo: contact.email && /^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/.test(contact.email) ? contact.email : undefined,
+      subject: `${name}'s contact details`,
+      text: [
+        `Hi ${firstName},`, '', message, '', name, role, ...details.map(d => `${d.label}: ${d.value}`), '',
+        `Full profile: ${profileUrl}`, '', why,
+      ].join('\n'),
+      html: emailWrapper(`
+        <div style="background:#f9fafb;border-radius:12px;padding:32px;border:1px solid #e5e7eb;">
+          <p style="font-size:15px;color:#333;line-height:1.6;margin:0 0 8px;">Hi ${esc(firstName)},</p>
+          <p style="font-size:15px;color:#333;line-height:1.6;margin:0 0 20px;">${esc(message).replace(/\r?\n/g, '<br>')}</p>
+          <div style="background:#fff;border-radius:8px;padding:16px;border:1px solid #e5e7eb;">
+            <p style="font-size:16px;font-weight:600;color:#111;margin:0;">${esc(name)}</p>
+            ${role ? `<p style="font-size:14px;color:#888;margin:4px 0 0;">${esc(role)}</p>` : ''}
+            <table style="border-collapse:collapse;margin-top:12px;">${rows}</table>
+          </div>
+          <div style="text-align:center;margin:24px 0 12px;">
+            <a href="${profileUrl}" style="display:inline-block;background:#111;color:#fff;padding:12px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;">View full profile</a>
+          </div>
+          <p style="font-size:13px;color:#888;text-align:center;margin:0;">Open the attached contact file to save ${esc(name)} to your phone.</p>
+        </div>
+        <p style="font-size:12px;color:#888;line-height:1.5;margin:20px 0 0;">${esc(why)}</p>
+      `),
+      attachments: [{
+        filename: `${profile.slug}.vcf`,
+        content: Buffer.from(params.contactFile, 'utf8').toString('base64'),
+        contentType: 'text/vcard',
+      }],
+    });
+    console.log(`[EMAIL] Contact copy sent for profile ${profile.slug}`);
+  } catch (err) {
+    console.error(`[EMAIL ERROR] Contact copy for profile ${profile.slug}:`, err);
   }
 }
 

@@ -4,12 +4,15 @@ import { setupAuth, hashPassword, comparePasswords } from "./auth";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
+import type { ProfileModules } from "@shared/schema";
 import crypto from "crypto";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import { isCloudinaryEnabled } from "./cloudinary";
 import { registerCloudinaryUploadRoutes } from "./uploads-cloudinary";
+import { buildProfileContactFile } from "./contact-file";
 import {
   sendLeadNotificationEmail,
+  sendContactCopyEmail,
   sendOrganizationInviteEmail,
   sendActivationEmail,
   sendWelcomeEmail,
@@ -503,6 +506,10 @@ export async function registerRoutes(
 
   // Submit Lead (Public)
   app.post(api.leads.submit.path, async (req, res) => {
+    // Generous, because a whole event can share one Wi-Fi connection.
+    if (!checkRateLimit(`lead:ip:${req.ip}`, 40, 10 * 60_000)) {
+      return res.status(429).json({ message: "Too many submissions. Please try again in a few minutes." });
+    }
     const input = api.leads.submit.input.parse(req.body);
     const profile = await storage.getProfileBySlug(input.slug);
     
@@ -534,7 +541,32 @@ export async function registerRoutes(
       });
     }
 
-    res.status(201).json(lead);
+    // Thank-you email with the owner's contact: only if the visitor asked and the
+    // owner hasn't turned it off. Capped so the form can't be used to spam people.
+    const thankYou = (profile.modules as ProfileModules | null)?.thankYou;
+    const visitorEmail = lead.email?.trim().toLowerCase();
+    const day = 24 * 60 * 60_000;
+    const sendCopy =
+      input.sendCopy === true && !!visitorEmail && thankYou?.enabled !== false &&
+      checkRateLimit(`copy:ip:${req.ip}`, 40, 60 * 60_000) &&
+      checkRateLimit(`copy:profile:${profile.id}`, 300, day) &&
+      checkRateLimit(`copy:to:${visitorEmail}`, 10, day) &&
+      checkRateLimit(`copy:to:${visitorEmail}:${profile.id}`, 1, day);
+    if (sendCopy) {
+      const links = (profile.links as Record<string, string | undefined>) || {};
+      buildProfileContactFile(profile, process.env.APP_BASE_URL || "https://konexnfc.com")
+        .then((contactFile) => sendContactCopyEmail({
+          toEmail: visitorEmail!,
+          visitorName: lead.name,
+          message: thankYou?.message,
+          profile: { name: profile.name, title: profile.title, company: profile.company, slug: profile.slug },
+          contact: { phone: links.phone, whatsapp: links.whatsapp, email: links.email, website: links.website },
+          contactFile,
+        }))
+        .catch((err) => console.error("[EMAIL ERROR] Contact copy failed:", err));
+    }
+
+    res.status(201).json({ ...lead, copySent: sendCopy });
   });
 
   // List Leads (Private) - supports ?profileId= filter
@@ -2037,6 +2069,10 @@ export async function registerRoutes(
 
   // Simple in-memory rate limiter (per IP, resets on server restart)
   const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+  setInterval(() => {
+    const now = Date.now();
+    Array.from(rateLimitMap.entries()).forEach(([k, v]) => { if (v.resetAt < now) rateLimitMap.delete(k); });
+  }, 300_000);
   function checkRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
     const now = Date.now();
     const entry = rateLimitMap.get(key);
@@ -2530,35 +2566,7 @@ export async function registerRoutes(
     const profile = await storage.getProfileBySlug(slug);
     if (!profile) return res.status(404).json({ message: "Profile not found" });
 
-    const links = (profile.links as Record<string, string | undefined>) || {};
-    const name = profile.name || "";
-    const nameParts = name.trim().split(/\s+/);
-    const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : "";
-    const firstName = nameParts.slice(0, nameParts.length > 1 ? -1 : 1).join(" ");
-
-    const lines: string[] = [
-      "BEGIN:VCARD",
-      "VERSION:3.0",
-      `FN:${name}`,
-      `N:${lastName};${firstName};;;`,
-    ];
-
-    if (profile.title || profile.company) {
-      if (profile.title) lines.push(`TITLE:${profile.title}`);
-      if (profile.company) lines.push(`ORG:${profile.company}`);
-    }
-    if (links.phone) lines.push(`TEL;TYPE=CELL:${links.phone}`);
-    if (links.email) lines.push(`EMAIL:${links.email}`);
-    if (links.website) lines.push(`URL:${links.website}`);
-    if (links.linkedin) lines.push(`URL;TYPE=LinkedIn:${links.linkedin}`);
-    if (profile.bio) lines.push(`NOTE:${profile.bio.replace(/\n/g, "\\n")}`);
-
-    const appBase = process.env.APP_BASE_URL || "https://konexnfc.com";
-    if (profile.photoUrl) lines.push(`PHOTO;VALUE=URI:${new URL(profile.photoUrl, appBase).href}`);
-    lines.push(`URL;TYPE=Profile:${appBase}/u/${slug}`);
-    lines.push("END:VCARD");
-
-    const vcf = lines.join("\r\n");
+    const vcf = await buildProfileContactFile(profile, process.env.APP_BASE_URL || "https://konexnfc.com");
     const filename = `${slug}.vcf`;
     res.setHeader("Content-Type", "text/vcard; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);

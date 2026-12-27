@@ -40,6 +40,7 @@ const sections: PolicySection[] = [
       "Deliver and manage your digital profile",
       "Enable NFC and QR sharing functionality",
       "Pass on messages and contact details that visitors send to a profile owner",
+      "Email a visitor the profile owner's contact details, once, if they tick the box to ask for it",
       "Process payments and subscriptions",
       "Improve platform performance and user experience",
       "Communicate service updates and support responses",
@@ -138,7 +139,7 @@ export default function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm leading-relaxed mb-1" style={{ color: "#9ca3af" }}>
-            Effective Date: April 2025 · Last updated: 14 December 2026
+            Effective Date: April 2025 · Last updated: 27 December 2026
           </p>
           <p className="text-sm leading-relaxed" style={{ color: "#9ca3af" }}>
             Company: Konex Digital Ltd (trading as KONEX NFC)

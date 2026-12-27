@@ -3,7 +3,7 @@ import { api, leadFormSchema } from "@shared/routes";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 
-type LeadFormData = z.infer<typeof leadFormSchema> & { slug: string };
+type LeadFormData = z.infer<typeof leadFormSchema> & { slug: string; sendCopy?: boolean };
 
 // Submit a lead (Public)
 export function useSubmitLead() {

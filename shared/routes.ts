@@ -30,6 +30,8 @@ export const leadSubmitSchema = z.object({
   ...leadFormFields,
   slug: z.string(),
   source: z.string().optional(),
+  // The visitor ticked "email me their details"
+  sendCopy: z.boolean().optional(),
 });
 
 export { insertLeadSchema };

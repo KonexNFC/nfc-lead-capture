@@ -64,6 +64,8 @@ export interface ProfileModules {
   bookingLabel?: string;
   reviews?: ProfileReview[];
   address?: string;
+  /** Thank-you email a visitor can ask for after sharing their details. On unless enabled is false. */
+  thankYou?: { enabled?: boolean; message?: string };
 }
 
 export const profiles = pgTable("profiles", {

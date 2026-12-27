@@ -27,6 +27,7 @@ import {
   GripVertical,
   ArrowUp,
   ArrowDown,
+  Mail,
 } from "lucide-react";
 import type {
   ProfileModules,
@@ -878,6 +879,44 @@ export default function ModulesPage() {
         </AccordionItem>
 
         {/* Text Overrides / Multilingual */}
+        <AccordionItem value="thank-you" className="border rounded-md px-4">
+          <AccordionTrigger className="hover:no-underline" data-testid="accordion-thank-you">
+            <div className="flex items-center gap-3">
+              <Mail className="h-5 w-5 text-primary" />
+              <span className="font-semibold">Thank-you Email</span>
+            </div>
+          </AccordionTrigger>
+          <AccordionContent className="space-y-4 pb-4">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-sm text-muted-foreground">
+                When someone shares their details, let them tick a box to get yours by email, with a contact file they can save.
+              </p>
+              <Switch
+                checked={modules.thankYou?.enabled !== false}
+                onCheckedChange={(enabled) => setModules((m) => ({ ...m, thankYou: { ...m.thankYou, enabled } }))}
+                aria-label="Offer the thank-you email"
+                data-testid="switch-thank-you"
+              />
+            </div>
+            {modules.thankYou?.enabled !== false && (
+              <div>
+                <label className="text-sm font-medium" htmlFor="thank-you-message">Your message (optional)</label>
+                <Textarea
+                  id="thank-you-message"
+                  placeholder="Thanks for connecting. Here are my details so you have them to hand."
+                  maxLength={300}
+                  value={modules.thankYou?.message || ""}
+                  onChange={(e) => setModules((m) => ({ ...m, thankYou: { ...m.thankYou, message: e.target.value } }))}
+                  data-testid="input-thank-you-message"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  The email includes the phone, WhatsApp, email and website shown on your profile. Replies go to your profile's email address.
+                </p>
+              </div>
+            )}
+          </AccordionContent>
+        </AccordionItem>
+
         <AccordionItem value="text" className="border rounded-md px-4">
           <AccordionTrigger className="hover:no-underline" data-testid="accordion-text">
             <div className="flex items-center gap-3">
